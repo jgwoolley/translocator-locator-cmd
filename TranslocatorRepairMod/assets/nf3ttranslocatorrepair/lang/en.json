@@ -1,3 +1,5 @@
 {
-  "Seems to be missing a cupronickel rod.": "Seems to be missing a cupronickel rod."
+  "Seems to be missing a cupronickel rod.": "Seems to be missing a cupronickel rod.",
+  "nf3ttranslocatorrepair:guide-title": "Repairing ruined translocators",
+  "nf3ttranslocatorrepair:guide-text": "<strong>Repairing ruined translocators</strong><br><br><i>Even a ruined translocator can be brought back.</i><br><br>In the base game, a <a href=\"handbook://block-statictranslocator-unrepairable-north\">ruined static translocator</a> can never be repaired. With this mod, looking at one says it <i>seems to be missing a cupronickel rod</i>.<br><br><strong>Step 1: the rods</strong><br>Hold three <a href=\"handbook://item-rod-cupronickel\">cupronickel rods</a> (one if you are a clockmaker) and <hk>rightmouse</hk> the ruined translocator. The rods are used up and it becomes a <a href=\"handbook://block-statictranslocator-broken-north\">broken static translocator</a>.<br><br><strong>Step 2: the usual repair</strong><br>Repair the broken translocator as any other: with <a href=\"handbook://block-metal-parts\">metal parts</a> and <a href=\"handbook://item-gear-temporal\">temporal gears</a>, as its own handbook page explains."
 }

@@ -3,6 +3,7 @@
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <OutputPath>bin\$(Configuration)\Mods\mod</OutputPath>
         <VINTAGE_STORY>$(MSBuildProjectDirectory)/../vintagestory</VINTAGE_STORY>
@@ -37,9 +38,8 @@
         <Folder Include="assets\nf3ttranslocatorfindercmd\"/>
     </ItemGroup>
     <ItemGroup>
-        <!-- The shared code is compiled into each mod, not shipped as Nf3tVSCommon.dll: two mods each carrying their own build of
-             that dll cannot be loaded together ("Assembly with same name is already loaded"). -->
-        <Compile Include="..\Nf3tVSCommon\*.cs" LinkBase="Common"/>
-        <PackageReference Include="Dijkstra.NET" Version="1.2.1"/>
+        <!-- Translocator Navigator is a required mod (see modinfo.json): its translocator store, route search and windows are
+             used directly. Private=false keeps its DLL out of this mod's zip; the game loads the Navigator's own copy. -->
+        <ProjectReference Include="..\TranslocatorNavigatorMod\TranslocatorNavigatorMod.csproj" Private="false"/>
     </ItemGroup>
 </Project>

@@ -4,276 +4,199 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Nf3t.VintageStory.Common;
+using Nf3t.VintageStory.TranslocatorShortestPath;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
-using Vintagestory.API.Util;
 using Vintagestory.GameContent;
 
 namespace Nf3t.VintageStory.TranslocatorLocatorCmd;
 
+/// <summary>
+/// Scans the loaded blocks around the player. Every search has two commands: <c>.navX</c> lists the results in Translocator
+/// Navigator's locations window, with a button to route to each one, and <c>.listX</c> lists them in chat. Found
+/// translocators are recorded in the Navigator's store, so its routes can use them.
+/// </summary>
 public class TranslocatorLocatorCmdModSystem : ModSystem
 {
+    /// <summary>Prefix of the command that shows the results in the Navigator window.</summary>
+    public const string NavPrefix = "nav";
+
+    /// <summary>Prefix of the command that lists the results in chat.</summary>
+    public const string ListPrefix = "list";
+
+    private TranslocatorNavigatorModSystem navigator = null!;
+
     public override bool ShouldLoad(EnumAppSide side)
     {
         return side == EnumAppSide.Client;
     }
 
+    // After Translocator Navigator (0.05), which sets up the translocator store in its StartClientSide.
+    public override double ExecuteOrder()
+    {
+        return 0.2;
+    }
+
     public override void StartClientSide(ICoreClientAPI api)
     {
+        navigator = api.ModLoader.GetModSystem<TranslocatorNavigatorModSystem>();
         var config = Nf3tConfig.Load(api);
-        var context = new Context(api);
-        context.Load();
 
-        // TODO: Remove
-        api.ChatCommands.Create("findcolor").WithDescription("Calculates color per block.").HandleWith(_ =>
+        RegisterSearch(api, config, "tl", "Finds nearby translocators.",
+            radius => FindTranslocators(api, radius));
+
+        foreach (var command in config.Commands)
         {
-            var assetColorLut = api.World.Blocks
-                .Where(b => b?.Code != null && b.Id != 0 && b.Textures != null && b.Textures.Count > 0)
-                .ToDictionary(
-                    block => block.Code,
-                    block =>
-                    {
-                        // Get the first available texture definition
-                        var texDef = block.Textures.ContainsKey("all")
-                            ? block.Textures["all"]
-                            : block.Textures.Values.First();
+            var selectors = config.Selectors
+                .Where(s => s.Keywords != null && !string.IsNullOrEmpty(command.Keyword) &&
+                            s.Keywords.Contains(command.Keyword) && !string.IsNullOrEmpty(s.StartsWith))
+                .ToList();
+            RegisterSearch(api, config, Nf3tConfig.SearchName(command.Name), command.Description,
+                radius => FindBlocks(api, radius, selectors, command.ClosestOnly));
+        }
+    }
 
-                        // Access the average color using the Baked TextureSubId
-                        return api.BlockTextureAtlas.GetAverageColor(texDef.Baked.TextureSubId);
-                    }
-                );
-            var randomFive = assetColorLut
-                .OrderBy(_ => api.World.Rand.Next())
-                .Take(5)
-                .ToDictionary(x => x.Key, x => x.Value);
+    private void RegisterSearch(ICoreClientAPI api, Nf3tConfig config, string stem, string description,
+        System.Func<int, List<FoundBlock>?> search)
+    {
+        if (string.IsNullOrWhiteSpace(stem)) return;
 
-            foreach (var entry in randomFive)
+        api.ChatCommands.Create(NavPrefix + stem)
+            .WithDescription(description + " Lists them in the Translocator Navigator window, with a route to each.")
+            .WithArgs(api.ChatCommands.Parsers.OptionalInt("radius", config.DefaultSearchRadius))
+            .HandleWith(args =>
             {
-                // Mask the integer to ignore Alpha and get the last 6 hex digits
-                var hex = $"#{entry.Value & 0xFFFFFF:X6}";
+                var radius = (int)args[0];
+                var found = search(radius);
+                if (found == null) return TextCommandResult.Error("Player not found.");
+                return ShowInNavigator(NavPrefix + stem, found, radius);
+            });
 
-                api.Logger.Debug($"Block: {entry.Key} | Color: {hex}");
+        api.ChatCommands.Create(ListPrefix + stem)
+            .WithDescription(description + " Lists them in chat.")
+            .WithArgs(api.ChatCommands.Parsers.OptionalInt("radius", config.DefaultSearchRadius))
+            .HandleWith(args =>
+            {
+                var radius = (int)args[0];
+                var found = search(radius);
+                if (found == null) return TextCommandResult.Error("Player not found.");
+                return ShowInChat(api, found, radius);
+            });
+    }
+
+    private List<FoundBlock>? FindTranslocators(ICoreClientAPI api, int radius)
+    {
+        var context = navigator.Context;
+        return Scan(api, radius, (block, pos) =>
+        {
+            var blockPath = block.Code?.Path;
+            if (string.IsNullOrEmpty(blockPath) || !blockPath.StartsWith("statictranslocator")) return null;
+
+            var repaired = blockPath.StartsWith("statictranslocator-normal");
+            SimplePos? destination = null;
+            if (block is BlockStaticTranslocator translocatorBlock)
+            {
+                repaired = translocatorBlock.Repaired;
+                if (api.World.BlockAccessor.GetBlockEntity(pos) is BlockEntityStaticTranslocator { TargetLocation: { } target })
+                    destination = new SimplePos(target.X, target.Y, target.Z);
             }
 
-            return TextCommandResult.Success($"Success {assetColorLut.Count}");
+            var source = new SimplePos(pos.X, pos.Y, pos.Z);
+            if (context != null)
+            {
+                context.AddTranslocator(source, destination);
+                if (destination != null) context.AddTranslocator(destination.Value, source);
+            }
+
+            return new FoundBlock(GetBlockName(block, api.World, pos), source, repaired ? "green" : "red", destination);
         });
-
-        api.ChatCommands.Create("findtl")
-            .WithDescription("Finds nearby translocators.")
-            // Added a boolean parser. Optional(false) makes it default to false if omitted.
-            .WithArgs(
-                api.ChatCommands.Parsers.OptionalBool("addWaypoints"),
-                api.ChatCommands.Parsers.OptionalInt("radius", config.DefaultSearchRadius))
-            .HandleWith(args =>
-            {
-                var addWaypoints = true.Equals(args[0]);
-                var radius = (int)args[1];
-
-                return ProcessFindTranslocator(api, context, addWaypoints, radius);
-            });
-
-        api.ChatCommands.Create("countwaypoints")
-            .WithDescription(
-                "Counts the waypoints generated by this mod within this world, as well as any others. Waypoints are stored on the client system to prevent duplication.")
-            .HandleWith(_ => context.GetCollectionPerSaveCount("waypoints", context.SaveData.WayPointsPerSavegame)
-            );
-        foreach (var command in config.Commands) CreateCommand(api, context, config, command);
     }
 
-    private static void CreateCommand(ICoreClientAPI api, Context context, Nf3tConfig config, LocatorCommand command)
+    private static List<FoundBlock>? FindBlocks(ICoreClientAPI api, int radius, List<BlockSelector> selectors,
+        bool closestOnly)
     {
-        System.Func<BlockSelector, bool> predicate = s =>
-            s?.Keywords != null &&
-            !string.IsNullOrEmpty(command.Keyword) &&
-            s.Keywords.Contains(command.Keyword);
+        var found = Scan(api, radius, (block, pos) =>
+        {
+            var blockPath = block.Code?.Path;
+            if (string.IsNullOrEmpty(blockPath)) return null;
+            var selector = selectors.FirstOrDefault(s => blockPath.StartsWith(s.StartsWith));
+            if (selector == null) return null;
+            return new FoundBlock(GetBlockName(block, api.World, pos), new SimplePos(pos.X, pos.Y, pos.Z),
+                string.IsNullOrEmpty(selector.Color) ? "white" : selector.Color);
+        });
+        if (found == null || !closestOnly) return found;
 
-        api.ChatCommands.Create(command.Name)
-            .WithDescription(command.Description)
-            // Added a boolean parser. Optional(false) makes it default to false if omitted.
-            .WithArgs(
-                api.ChatCommands.Parsers.OptionalBool("addWaypoints"),
-                api.ChatCommands.Parsers.OptionalInt("radius", config.DefaultSearchRadius))
-            .HandleWith(args =>
-            {
-                var addWaypoints = true.Equals(args[0]);
-                var radius = args[1] is int parsedRadius ? parsedRadius : config.DefaultSearchRadius;
-
-                var filteredSelectors = config.Selectors
-                    .Where(predicate)
-                    .ToList();
-
-                Func<BlockPos, BlockPos, List<WayPoint>, Block, BlockPos, bool> onBlock =
-                    (_, _, results, block, pos) =>
-                    {
-                        var blockPath = block?.Code?.Path;
-                        if (string.IsNullOrEmpty(blockPath)) return true;
-
-                        foreach (var selector in filteredSelectors)
-                            if (!string.IsNullOrEmpty(selector?.StartsWith) &&
-                                blockPath.StartsWith(selector.StartsWith))
-                            {
-                                var blockName = GetWaypointName(block, api.World, pos);
-                                var wayPoint = new WayPoint(blockPath, pos.Copy(), blockName,
-                                    selector.Icon ?? "circle", selector.Color ?? "white");
-                                results.Add(wayPoint);
-                                return true;
-                            }
-
-                        return true;
-                    };
-
-                return ProcessFindBlock(api, context, addWaypoints, radius,
-                    command.ClosestOnly, onBlock);
-            });
+        var player = PlayerPos(api);
+        return found.GroupBy(f => f.Name)
+            .Select(group => group.OrderBy(f => f.Pos.DistanceTo(player)).First() with { Count = group.Count() })
+            .ToList();
     }
 
-    private static TextCommandResult ProcessFindTranslocator(ICoreClientAPI api, Context context, bool addWaypoints,
-        int radius)
+    /// <summary>The blocks <paramref name="match"/> picks out within <paramref name="radius"/> of the player, nearest
+    /// first. Null when there is no player.</summary>
+    private static List<FoundBlock>? Scan(ICoreClientAPI api, int radius, System.Func<Block, BlockPos, FoundBlock?> match)
     {
-        Func<BlockPos, BlockPos, List<WayPoint>, Block, BlockPos, bool> onBlock =
-            (mapMiddlePos, playerPos, results, block, pos) =>
-            {
-                var blockPath = block?.Code?.Path;
-                if (string.IsNullOrEmpty(blockPath) || !blockPath.StartsWith("statictranslocator")) return true;
-
-                var isRepaired = false;
-
-                if (blockPath.StartsWith("statictranslocator-broken"))
-                    isRepaired = false;
-                else if (blockPath.StartsWith("statictranslocator-normal")) isRepaired = true;
-
-                BlockPos? destination = null;
-
-                if (block is BlockStaticTranslocator translocatorBlock)
-                {
-                    isRepaired = translocatorBlock.Repaired;
-                    api.Logger.Debug("[Translocator Locator] Found repaired status: {0} for {1}",
-                        translocatorBlock.Repaired, pos);
-                    var be = api.World.BlockAccessor.GetBlockEntity(pos);
-                    if (be is BlockEntityStaticTranslocator translocator)
-                    {
-                        destination = translocator.TargetLocation;
-                        api.Logger.Debug("[Translocator Locator] Found destination: {0} for {1}", destination, pos);
-                    }
-                }
-
-                api.Logger.Debug("[Translocator Locator] Found translocator block: {0} at {1}", blockPath, pos);
-
-                var sourceWayPoint = new WayPoint(blockPath, pos.Copy(), GetWaypointName(block, api.World, pos),
-                    "spiral", isRepaired ? "green" : "red");
-                results.Add(sourceWayPoint);
-
-                if (destination != null)
-                {
-                    // TODO: Technically this codepath is incorrect as it is the source's path
-                    var destinationWayPoint = new WayPoint(blockPath, destination.Copy(),
-                        GetWaypointName(block, api.World, destination),
-                        "spiral", "green");
-                    results.Add(destinationWayPoint);
-                    // TODO: Maybe just add destination to each waypoint...
-                    destinationWayPoint.ExtraChat =
-                        " to " + sourceWayPoint.ToRelativeCoordinates(mapMiddlePos, playerPos);
-                    sourceWayPoint.ExtraChat =
-                        " to " + destinationWayPoint.ToRelativeCoordinates(mapMiddlePos, playerPos);
-                    context.AddTranslocator(new SimplePos(pos.X, pos.Y, pos.Z),
-                        new SimplePos(destination.X, destination.Y, destination.Z));
-                }
-                else
-                {
-                    context.AddTranslocator(new SimplePos(pos.X, pos.Y, pos.Z), null);
-                }
-
-                return true;
-            };
-
-        return ProcessFindBlock(api, context, addWaypoints, radius, false, onBlock);
-    }
-
-    private static TextCommandResult ProcessFindBlock(ICoreClientAPI api, Context context, bool addWaypoints,
-        int radius, bool closestOnly, Func<BlockPos, BlockPos, List<WayPoint>, Block, BlockPos, bool> onBlock)
-    {
-        if (api.World?.Player?.Entity == null) return TextCommandResult.Error("Player not found.");
+        if (api.World?.Player?.Entity == null) return null;
 
         var playerPos = api.World.Player.Entity.Pos.AsBlockPos;
-        var mapMiddlePos = api.World.DefaultSpawnPosition?.AsBlockPos ?? playerPos;
-        var results = new List<WayPoint>();
-
-        // TODO: possibly make the Y always 0 - MAX HEIGHT?
+        var results = new List<FoundBlock>();
         api.World.BlockAccessor.SearchBlocks(playerPos.AddCopy(-radius, -radius, -radius),
             playerPos.AddCopy(radius, radius, radius), (block, pos) =>
             {
-                if (block == null) return true;
-                return onBlock(mapMiddlePos, playerPos, results, block, pos);
+                if (block != null && match(block, pos) is { } found) results.Add(found);
+                return true;
             });
 
-        IEnumerable<WayPoint> query = results;
-
-        if (closestOnly)
-            query = query.GroupBy(wp => wp.Name)
-                .Select(group =>
-                {
-                    // Find the closest within this specific group
-                    var closest = group.OrderBy(wp => wp.DistanceTo(playerPos)).First();
-                    closest.BlockCount = group.Count();
-                    return closest;
-                })
-                // Now sort the reduced list (much faster)
-                .OrderBy(wp => wp.DistanceTo(playerPos));
-        else
-            query = query.OrderBy(tl => tl.DistanceTo(playerPos));
-
-        var sortedResults = query.Reverse().ToList();
-
-        context.SaveData.WayPointsPerSavegame.TryGetValue(api.World.SavegameIdentifier, out var checkWayPoints);
-        if (checkWayPoints == null)
-        {
-            checkWayPoints = new HashSet<WayPoint>();
-            context.SaveData.WayPointsPerSavegame[api.World.SavegameIdentifier] = checkWayPoints;
-        }
-
-        var messages = new List<string>();
-        foreach (var result in sortedResults)
-        {
-            messages.Add(result.ToChatString(mapMiddlePos, playerPos));
-            if (addWaypoints)
-            {
-                if (checkWayPoints.Contains(result))
-                    api.Logger.Debug($"WayPoint already exists: {result.Pos}");
-                else
-                    api.SendChatMessage(result.ToWaypointString());
-            }
-        }
-
-        if (messages.Count > 0)
-        {
-            context.Save();
-
-            var fullMessage = string.Join("\n", messages);
-            api.ShowChatMessage(fullMessage);
-
-            if (addWaypoints)
-            {
-                checkWayPoints.UnionWith(sortedResults);
-                try
-                {
-                    context.MarkWayPointsDirty();
-                    context.Save();
-                    return TextCommandResult.Success($"Found {sortedResults.Count} waypoints within {radius} blocks.");
-                }
-                catch (Exception e)
-                {
-                    return TextCommandResult.Error("Failed to save: " + e.Message);
-                }
-            }
-
-            return TextCommandResult.Success($"Found {sortedResults.Count} waypoints within {radius} blocks.");
-        }
-
-        return TextCommandResult.Success($"Not found within {radius} blocks.");
+        var player = PlayerPos(api);
+        return results.OrderBy(f => f.Pos.DistanceTo(player)).ToList();
     }
 
-    private static string GetWaypointName(Block block, IClientWorldAccessor world, BlockPos pos)
+    private TextCommandResult ShowInChat(ICoreClientAPI api, List<FoundBlock> found, int radius)
+    {
+        if (found.Count == 0) return TextCommandResult.Success($"Not found within {radius} blocks.");
+
+        var spawn = SpawnPos(api);
+        var player = PlayerPos(api);
+        // Nearest last, so it ends up just above the input line.
+        var lines = Enumerable.Reverse(found).Select(f =>
+        {
+            var count = f.Count > 1 ? $"x{f.Count} " : "";
+            var leadsTo = f.Destination is { } d ? $" to {d.ToRelativeString(spawn, player)}" : "";
+            return $"<font color=\"{f.Color}\">{count}[{f.Name}]</font> " +
+                   $"at <strong>{f.Pos.ToRelativeString(spawn, player)}{leadsTo}</strong>";
+        });
+        api.ShowChatMessage(string.Join("\n", lines));
+        return TextCommandResult.Success($"Found {found.Count} within {radius} blocks.");
+    }
+
+    private TextCommandResult ShowInNavigator(string commandName, List<FoundBlock> found, int radius)
+    {
+        var spawn = navigator.Context?.DefaultSpawnPosition ?? default;
+        var locations = found.Select(f =>
+        {
+            var detail = new List<string>();
+            if (f.Count > 1) detail.Add($"x{f.Count}");
+            if (f.Destination is { } d) detail.Add($"leads to {d.ToRelativeString(spawn)}");
+            return new NavigatorLocation(f.Name, f.Pos, detail.Count == 0 ? null : string.Join(", ", detail));
+        }).ToList();
+        navigator.ShowLocations($".{commandName} within {radius} blocks", locations);
+        return TextCommandResult.Success();
+    }
+
+    private static SimplePos PlayerPos(ICoreClientAPI api)
+    {
+        var pos = api.World.Player.Entity.Pos.AsBlockPos;
+        return new SimplePos(pos.X, pos.Y, pos.Z);
+    }
+
+    private static SimplePos SpawnPos(ICoreClientAPI api)
+    {
+        var pos = api.World.DefaultSpawnPosition?.AsBlockPos ?? api.World.Player.Entity.Pos.AsBlockPos;
+        return new SimplePos(pos.X, pos.Y, pos.Z);
+    }
+
+    private static string GetBlockName(Block block, IClientWorldAccessor world, BlockPos pos)
     {
         try
         {
@@ -285,4 +208,10 @@ public class TranslocatorLocatorCmdModSystem : ModSystem
             return block.Code?.Path ?? block.Code?.ToString() ?? "unknown-block";
         }
     }
+
+    /// <summary>A block a search found.</summary>
+    /// <param name="Color">Chat color (VTML), from the selector; for translocators green when repaired, red when not.</param>
+    /// <param name="Destination">Where a translocator leads, when known.</param>
+    /// <param name="Count">How many blocks of this name were found, when only the nearest of each is listed.</param>
+    private sealed record FoundBlock(string Name, SimplePos Pos, string Color, SimplePos? Destination = null, int Count = 1);
 }

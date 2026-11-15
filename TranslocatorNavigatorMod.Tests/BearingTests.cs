@@ -40,4 +40,14 @@ public class BearingTests
         Assert.Null(Bearing.Relative(0, 0, 10, 0));
         Assert.Null(Bearing.Relative(0, -1, 0, 0));
     }
+
+    [Fact]
+    public void OffMeasuresTheAngleUpAndDownIncluded()
+    {
+        Assert.Equal(0, Bearing.Off(0, -1, 0, 0, -10, 0)!.Value, Eps);              // looking down at it
+        Assert.Equal(Math.PI / 2, Bearing.Off(1, 0, 0, 0, -10, 0)!.Value, Eps);     // looking level, it is below
+        Assert.Equal(Math.PI, Bearing.Off(0, 1, 0, 0, -10, 0)!.Value, Eps);         // looking up
+        Assert.Equal(Math.PI / 4, Bearing.Off(1, 0, 0, 5, -5, 0)!.Value, Eps);
+        Assert.Null(Bearing.Off(1, 0, 0, 0, 0, 0));
+    }
 }

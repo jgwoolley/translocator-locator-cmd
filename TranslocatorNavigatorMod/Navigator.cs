@@ -32,6 +32,8 @@ public class Navigator(Context context)
         Label = label;
         Result = Context.CalculatePath(start, goal, refresh: true);
         Steps = Result.IsFounded() ? RouteSteps.Build(Result.Path, Context.KnownTranslocators) : [];
+        // A new route replaces the guidance (StartGuidance follows when it should be guided).
+        if (Guidance != null) Context.SavedGuidance = null;
         Guidance = null;
         Changed?.Invoke();
     }
@@ -41,6 +43,7 @@ public class Navigator(Context context)
         if (Steps.Count == 0) return;
         Guidance = new RouteProgress(Steps);
         Guidance.Update(Context.GetPlayerPos());
+        Context.SavedGuidance = new SavedGuidance(Goal, Label);
         Changed?.Invoke();
     }
 
@@ -48,6 +51,7 @@ public class Navigator(Context context)
     {
         if (Guidance == null) return;
         Guidance = null;
+        Context.SavedGuidance = null;
         Changed?.Invoke();
     }
 
@@ -78,8 +82,8 @@ public class Navigator(Context context)
     public string DescribeLive(RouteStep step, SimplePos player)
     {
         if (step.Kind == StepKind.Teleport)
-            return $"Use the translocator at {Coords(step.From)} ({(int)step.From.DistanceTo(player)} m), exits at {Coords(step.To)}";
+            return $"Use the translocator at {Coords(step.From)} ({Directions.Describe(step.From, player)}), exits at {Coords(step.To)}";
         var what = IsTranslocator(step.To) ? "translocator at " : "";
-        return $"Walk {(int)step.To.DistanceTo(player)} m {step.To.GetCompassDirection(player)} to {what}{Coords(step.To)}";
+        return $"{Directions.Instruction(step.To, player)} to {what}{Coords(step.To)}";
     }
 }

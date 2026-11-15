@@ -481,6 +481,28 @@
       "model": "ReliquiarumMod/assets/nf3treliquiarum/shapes/block/reliquary.json",
       "preset": "modicon",
       "output": "ReliquiarumMod/modicon.png"
+    },
+    {
+      "name": "translocatorfinder-icon",
+      "preset": "modicon",
+      "output": "TranslocatorLocatorMod/modicon.png",
+      "model": "TranslocatorLocatorMod/assets/nf3ttranslocatorlocator/shapes/block/translocatorfinder-ground.json"
+    },
+    {
+      "name": "translocatorfinder-logo",
+      "preset": "moddb-logo-wide",
+      "output": "TranslocatorLocatorMod/Screenshots/Logo.png",
+      "background": "#f5f1e8",
+      "model": "TranslocatorLocatorMod/assets/nf3ttranslocatorlocator/shapes/block/translocatorfinder-ground.json"
+    },
+    {
+      "name": "translocatorfinder-main",
+      "model": "TranslocatorLocatorMod/assets/nf3ttranslocatorlocator/shapes/block/translocatorfinder-ground.json",
+      "output": "TranslocatorLocatorMod/Screenshots/Main.png",
+      "title": "Translocator Locator",
+      "subtitle": "by Nf3t",
+      "size": 1920,
+      "height": 1080
     }
   ]
 }

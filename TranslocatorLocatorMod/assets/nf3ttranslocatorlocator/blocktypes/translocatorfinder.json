@@ -1,0 +1,321 @@
+{
+	"code": "translocatorfinder",
+	"class": "BlockTranslocatorFinder",
+	"entityClass": "TranslocatorFinder",
+	"storageFlags": 257,
+	"maxstacksize": 1,
+	"behaviors": [
+		{
+			"name": "OmniAttachable",
+			"properties": {
+				"facingCode": "position",
+				"attachmentAreas": {
+					"down": {
+						"x1": 7,
+						"y1": 15,
+						"z1": 7,
+						"x2": 8,
+						"y2": 15,
+						"z2": 8
+					},
+					"up": {
+						"x1": 4,
+						"y1": 0,
+						"z1": 4,
+						"x2": 11,
+						"y2": 0,
+						"z2": 11
+					},
+					"north": {
+						"x1": 7,
+						"y1": 11,
+						"z1": 0,
+						"x2": 8,
+						"y2": 13,
+						"z2": 1
+					},
+					"east": {
+						"x1": 7,
+						"y1": 11,
+						"z1": 0,
+						"x2": 8,
+						"y2": 13,
+						"z2": 1,
+						"rotateY": 90
+					},
+					"south": {
+						"x1": 7,
+						"y1": 11,
+						"z1": 0,
+						"x2": 8,
+						"y2": 13,
+						"z2": 1,
+						"rotateY": 180
+					},
+					"west": {
+						"x1": 7,
+						"y1": 11,
+						"z1": 0,
+						"x2": 8,
+						"y2": 13,
+						"z2": 1,
+						"rotateY": 270
+					}
+				}
+			}
+		},
+		{
+			"name": "RightClickPickup"
+		}
+	],
+	"variantgroups": [
+		{
+			"code": "position",
+			"states": [
+				"up",
+				"down"
+			],
+			"loadFromProperties": "abstract/horizontalorientation"
+		}
+	],
+	"shapeByType": {
+		"*-up": {
+			"base": "nf3ttranslocatorlocator:block/translocatorfinder-ground"
+		},
+		"*-down": {
+			"base": "nf3ttranslocatorlocator:block/translocatorfinder-ceiling"
+		},
+		"*-north": {
+			"base": "nf3ttranslocatorlocator:block/translocatorfinder-wall",
+			"rotateY": 180
+		},
+		"*-east": {
+			"base": "nf3ttranslocatorlocator:block/translocatorfinder-wall",
+			"rotateY": 90
+		},
+		"*-south": {
+			"base": "nf3ttranslocatorlocator:block/translocatorfinder-wall",
+			"rotateY": 0
+		},
+		"*-west": {
+			"base": "nf3ttranslocatorlocator:block/translocatorfinder-wall",
+			"rotateY": 270
+		}
+	},
+	"heldRightTpIdleAnimation": "holdinglanternrighthand",
+	"heldLeftTpIdleAnimation": "holdinglanternlefthand",
+	"attributesByType": {
+		"*-up": {
+			"handbook": {
+				"extraSections": [
+					{
+						"title": "nf3ttranslocatorlocator:handbook-title",
+						"text": "nf3ttranslocatorlocator:handbook-text"
+					}
+				]
+			}
+		},
+		"*": {
+			"handbook": {
+				"exclude": true
+			}
+		}
+	},
+	"creativeinventoryStacksByType": {
+		"*-up": [
+			{
+				"tabs": [
+					"general",
+					"decorative"
+				],
+				"stacks": [
+					{
+						"type": "block",
+						"code": "nf3ttranslocatorlocator:translocatorfinder-up",
+						"attributes": {
+							"charge": 1.0
+						}
+					},
+					{
+						"type": "block",
+						"code": "nf3ttranslocatorlocator:translocatorfinder-up"
+					}
+				]
+			}
+		]
+	},
+	"drawtype": "json",
+	"blockmaterial": "Metal",
+	"faceCullMode": "NeverCull",
+	"lightAbsorption": 0,
+	"lightHsv": [
+		33,
+		5,
+		16
+	],
+	"sidesolid": {
+		"all": false
+	},
+	"sideopaque": {
+		"all": false
+	},
+	"sideao": {
+		"all": false
+	},
+	"emitSideAo": {
+		"all": false
+	},
+	"replaceable": 500,
+	"resistance": 1,
+	"materialDensity": 1500,
+	"selectionboxByType": {
+		"*-up": {
+			"x1": 0.25,
+			"y1": 0,
+			"z1": 0.25,
+			"x2": 0.75,
+			"y2": 0.75,
+			"z2": 0.75
+		},
+		"*-down": {
+			"x1": 0.25,
+			"y1": 0,
+			"z1": 0.25,
+			"x2": 0.75,
+			"y2": 1,
+			"z2": 0.75
+		},
+		"*-east": {
+			"x1": 0.25,
+			"y1": 0,
+			"z1": 0.25,
+			"x2": 0.75,
+			"y2": 0.875,
+			"z2": 1,
+			"rotateY": 270
+		},
+		"*-south": {
+			"x1": 0.25,
+			"y1": 0,
+			"z1": 0.25,
+			"x2": 0.75,
+			"y2": 0.875,
+			"z2": 1,
+			"rotateY": 180
+		},
+		"*-west": {
+			"x1": 0.25,
+			"y1": 0,
+			"z1": 0.25,
+			"x2": 0.75,
+			"y2": 0.875,
+			"z2": 1,
+			"rotateY": 90
+		},
+		"*-north": {
+			"x1": 0.25,
+			"y1": 0,
+			"z1": 0.25,
+			"x2": 0.75,
+			"y2": 0.875,
+			"z2": 1,
+			"rotateY": 0
+		}
+	},
+	"collisionboxByType": {
+		"*-up": {
+			"x1": 0.25,
+			"y1": 0,
+			"z1": 0.25,
+			"x2": 0.75,
+			"y2": 0.75,
+			"z2": 0.75
+		},
+		"*-down": {
+			"x1": 0.25,
+			"y1": 0,
+			"z1": 0.25,
+			"x2": 0.75,
+			"y2": 1,
+			"z2": 0.75
+		},
+		"*-east": {
+			"x1": 0.25,
+			"y1": 0,
+			"z1": 0.25,
+			"x2": 0.75,
+			"y2": 0.875,
+			"z2": 1,
+			"rotateY": 270
+		},
+		"*-south": {
+			"x1": 0.25,
+			"y1": 0,
+			"z1": 0.25,
+			"x2": 0.75,
+			"y2": 0.875,
+			"z2": 1,
+			"rotateY": 180
+		},
+		"*-west": {
+			"x1": 0.25,
+			"y1": 0,
+			"z1": 0.25,
+			"x2": 0.75,
+			"y2": 0.875,
+			"z2": 1,
+			"rotateY": 90
+		},
+		"*-north": {
+			"x1": 0.25,
+			"y1": 0,
+			"z1": 0.25,
+			"x2": 0.75,
+			"y2": 0.875,
+			"z2": 1,
+			"rotateY": 0
+		}
+	},
+	"guiTransform": {
+		"origin": {
+			"x": 0.5,
+			"y": 0.3,
+			"z": 0.5
+		},
+		"scale": 1.5
+	},
+	"tpHandTransform": {
+		"translation": {
+			"x": -0.6199,
+			"y": -0.84,
+			"z": -0.93
+		},
+		"rotation": {
+			"x": 0,
+			"y": 7,
+			"z": -90
+		},
+		"scale": 0.55
+	},
+	"groundTransform": {
+		"origin": {
+			"x": 0.5,
+			"y": 0,
+			"z": 0.5
+		},
+		"scale": 3.5
+	},
+	"tpOffHandTransform": {
+		"translation": {
+			"x": -0.6899,
+			"y": -0.89,
+			"z": -0.93
+		},
+		"rotation": {
+			"x": 0,
+			"y": -8,
+			"z": -96
+		},
+		"scale": 0.55
+	}
+}

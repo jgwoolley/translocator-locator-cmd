@@ -2,5 +2,7 @@
   "item-sponge-dry": "Dry liquid sponge",
   "itemdesc-sponge-dry": "Right-click to absorb nearby liquids. Becomes wet after use.",
   "item-sponge-wet": "Wet liquid sponge",
-  "itemdesc-sponge-wet": "Right-click to wring it out."
+  "itemdesc-sponge-wet": "Right-click to wring it out.",
+  "nf3tsponge:guide-title": "Water Sponge",
+  "nf3tsponge:guide-text": "<strong>Water Sponge</strong><br><br><i>Soak up a flooded corner without buckets.</i><br><br>Craft a <a href=\"handbook://item-nf3tsponge:sponge-dry\">dry liquid sponge</a> from nine pieces of <a href=\"handbook://item-cloth-plain\">plain cloth</a> (3x3).<br><br><strong>Using it</strong><br>Hold the dry sponge and <hk>rightmouse</hk> a block: it absorbs the fresh and salt water around that block, a 3x3x3 area by default, and becomes a <a href=\"handbook://item-nf3tsponge:sponge-wet\">wet liquid sponge</a>. <hk>rightmouse</hk> with the wet sponge to wring it out, and it is dry again, ready for the next use. Other liquids, such as lava, are left alone.<br><br><strong>Settings</strong><br><i>ModConfig/Nf3tSponge.json</i> sets <i>AbsorbRadius</i>: 1 is a 3x3x3 area, 2 is 5x5x5, and so on."
 }

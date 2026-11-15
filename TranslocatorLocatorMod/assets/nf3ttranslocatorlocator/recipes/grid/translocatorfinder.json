@@ -1,0 +1,26 @@
+[
+	{
+		"ingredientPattern": "QNQ,QOQ,LML",
+		"ingredients": {
+			"Q": { "type": "item", "code": "game:clearquartz" },
+			"N": { "type": "item", "code": "game:metalnailsandstrips-copper", "quantity": 4 },
+			"O": { "type": "item", "code": "game:jonasframes-oscillator01" },
+			"L": { "type": "item", "code": "game:metalplate-cupronickel" },
+			"M": { "type": "block", "code": "game:metal-parts" }
+		},
+		"width": 3,
+		"height": 3,
+		"output": { "type": "block", "code": "nf3ttranslocatorlocator:translocatorfinder-up", "quantity": 1 }
+	},
+	{
+		"ingredientPattern": "LG",
+		"shapeless": true,
+		"ingredients": {
+			"L": { "type": "block", "code": "nf3ttranslocatorlocator:translocatorfinder-up" },
+			"G": { "type": "item", "code": "game:gear-temporal" }
+		},
+		"width": 2,
+		"height": 1,
+		"output": { "type": "block", "code": "nf3ttranslocatorlocator:translocatorfinder-up", "quantity": 1 }
+	}
+]

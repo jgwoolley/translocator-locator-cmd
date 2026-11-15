@@ -44,6 +44,7 @@ public class BuildContext : FrostingContext
         "ReliquiarumMod",
         "ScreenshotsMod",
         "EntropyRiftMod",
+        "TranslocatorLocatorMod",
     };
 
     public BuildContext(ICakeContext context)
@@ -59,7 +60,7 @@ public class BuildContext : FrostingContext
     /// <summary>
     /// Where a project is published (and packaged from). Next to the mod folder <c>bin/&lt;config&gt;/Mods/mod</c>, not inside
     /// it: the game loads that folder as a mod (the projects' launch profiles use it) and refuses a mod with a DLL in a
-    /// subfolder. Publishing, not the plain build output, is what copies NuGet dependencies such as Dijkstra.NET.dll.
+    /// subfolder. Publishing, not the plain build output, is what copies NuGet dependencies into the zip.
     /// </summary>
     public string PublishDir(string projectName) => $"../{projectName}/bin/{BuildConfiguration}/publish";
 }

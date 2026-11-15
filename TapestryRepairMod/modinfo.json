@@ -6,7 +6,7 @@
     "gildedchronicles"
   ],
   "description": "Adds the temporal loom, a gear-powered Jonas device that weaves flax twine into temporal fiber, which is crafted into temporal sewing kits that repair ruined (rotten) tapestries.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "side": "Universal",
   "requiredOnClient": true,
   "requiredOnServer": true,

@@ -1,0 +1,4 @@
+{
+  "nf3tblockcolor:guide-title": "Block Colors",
+  "nf3tblockcolor:guide-text": "<strong>Block Colors</strong><br><br><i>A tool for mapmakers and wiki editors.</i><br><br><strong>.blockcolors</strong> writes one average color for every block, the color the world map uses for it, to <i>ModData/Nf3tBlockColors.json</i> in the game's data folder. Add a block code pattern to write only some blocks, for example <strong>.blockcolors game:rock-*</strong>. Blocks without a color texture are written as white. Climate and season tinting are not included."
+}

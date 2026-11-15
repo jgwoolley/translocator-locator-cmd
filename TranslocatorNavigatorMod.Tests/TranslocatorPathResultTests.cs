@@ -4,8 +4,8 @@ using Xunit;
 namespace Nf3t.VintageStory.TranslocatorNavigator.Tests;
 
 /// <summary>
-/// The translocator route search (<see cref="TranslocatorPathResult"/>). These pin down its current behavior, which uses the
-/// Dijkstra.NET package, so that a replacement implementation can be checked against them.
+/// The translocator route search (<see cref="TranslocatorPathResult"/>). Written against the Dijkstra.NET version it
+/// replaced, so the own search keeps the same routes.
 /// <para>
 /// Distances are chosen as 3-4-5 triangles (30, 40 → 50) so every walk is a whole number of blocks: the search casts each
 /// walk to <c>int</c>, so the route length is the sum of the truncated walks. Teleports cost 0.
@@ -156,5 +156,50 @@ public class TranslocatorPathResultTests
         Assert.Equal([Start], result.Path);
         Assert.Equal(0, result.GetTotalDistance());
         Assert.Null(result.GetNextStep());
+    }
+
+    [Fact]
+    public void StartingOnATranslocatorDoesNotRepeatIt()
+    {
+        var exit = new SimplePos(5000, 100, 5000);
+        var goal = new SimplePos(5030, 100, 5040); // 50 from the exit
+        var translocators = new Dictionary<SimplePos, SimplePos?> { [Start] = exit };
+
+        var result = Find(translocators, Start, goal);
+
+        Assert.Equal([Start, exit, goal], result.Path);
+        Assert.Equal(50, result.GetTotalDistance());
+    }
+
+    [Fact]
+    public void GoalOnATranslocatorExitEndsThere()
+    {
+        var entrance = new SimplePos(30, 100, 40); // 50 from Start
+        var exit = new SimplePos(5000, 100, 5000);
+        var translocators = new Dictionary<SimplePos, SimplePos?> { [entrance] = exit };
+
+        var result = Find(translocators, Start, exit);
+
+        Assert.Equal([Start, entrance, exit], result.Path);
+        Assert.Equal(50, result.GetTotalDistance());
+    }
+
+    [Fact]
+    public void ChainsPastManyCloserTranslocators()
+    {
+        // The old graph only linked each exit to its 5 nearest translocators; six decoys sit closer than the one needed.
+        var a = new SimplePos(30, 100, 40); // 50 from Start
+        var aExit = new SimplePos(10000, 100, 0);
+        var b = new SimplePos(10300, 100, 400); // 500 from a's exit
+        var bExit = new SimplePos(20000, 100, 0);
+        var goal = new SimplePos(20000, 100, 100); // 100 from b's exit
+        var translocators = new Dictionary<SimplePos, SimplePos?> { [a] = aExit, [b] = bExit };
+        for (var i = 1; i <= 6; i++)
+            translocators[new SimplePos(10000 + i * 10, 100, 0)] = new SimplePos(-50000, 100, i * 1000);
+
+        var result = Find(translocators, Start, goal);
+
+        Assert.Equal([Start, a, aExit, b, bExit, goal], result.Path);
+        Assert.Equal(650, result.GetTotalDistance());
     }
 }

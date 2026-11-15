@@ -1,0 +1,17 @@
+{
+  "type": "code",
+  "modid": "nf3ttranslocatorlocator",
+  "name": "GildedChronicles - Translocator Locator",
+  "authors": [
+    "gildedchronicles"
+  ],
+  "description": "Adds the Resonance Lantern, a Jonas device that leads you to broken translocators: hold it and it glows and hums brighter when you face the nearest one. No coordinates, only hot and cold. With Translocator Navigator it also shows a meter, pulse rings and, for the last few blocks, an arrow. A lantern you can place, too.",
+  "version": "1.0.0",
+  "side": "Universal",
+  "requiredOnClient": true,
+  "requiredOnServer": true,
+  "dependencies": {
+    "game": "1.22.7",
+    "survival": "1.22.7"
+  }
+}

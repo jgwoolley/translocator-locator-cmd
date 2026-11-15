@@ -7,8 +7,8 @@ Mods URL: [https://mods.vintagestory.at/show/user/0FE64B20508C53BB01DE](https://
 Various mods I have created for VintageStory
 
 * [Schematic Preview](https://github.com/jgwoolley/vintage-story-schematic-preview/)
-* [Translocator Locator](./TranslocatorLocatorCmdMod)
-* [Translocator Navigator](./TranslocatorNavigatorMod)
+* [Translocator Locator](./TranslocatorLocatorCmdMod): Finds translocators and other blocks; requires Translocator Navigator
+* [Translocator Navigator](./TranslocatorNavigatorMod): Routes through known translocators; also holds the translocator store the Locator uses
 * [Water Sponge](./WaterSpongeMod)
 * [BlueprintCopyMod](./BlueprintCopyMod)
 * [TranslocatorRepairMod](./TranslocatorRepairMod)
@@ -21,10 +21,10 @@ Various mods I have created for VintageStory
 * [ScreenshotsMod](./ScreenshotsMod): Not published; remembers where, in which world and on which server each screenshot was taken
 * [ReliquiarumMod](./ReliquiarumMod): Not published; relics from other worlds, hidden across the map (test build: creative inventory only so far)
 * [EntropyRiftMod](./EntropyRiftMod): Not published; the Storm Siphon turns a temporal gear into an entropy gear during a temporal storm
+* [TranslocatorLocatorMod](./TranslocatorLocatorMod): Not published; adds the Resonance Lantern, a Jonas lantern that leads to broken translocators by hot and cold (no coordinates), shown on screen by Translocator Navigator
 
 ## Other files
 
-* [Nf3tVSCommon](Nf3tVSCommon): Contains the common code shared between the mods.
 * [ZZCakeBuild](ZZCakeBuild): Builds the Mods.
 * [CreateImages](CreateImages): These are some scripts that will generate VintageStory modicons as well as Screenshots in the correct resolution for ModDB.
 * [SchematicCli](SchematicCli): A script for analyzing schematics for tapestries. Being ported into [SchematicLocatorMod](SchematicLocatorMod)

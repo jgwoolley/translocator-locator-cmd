@@ -3,4 +3,11 @@
 <li>Search the structures (schematics) used by world generation by block code or properties</li>
 <li>Opens with <strong>Ctrl + Y</strong> by default; the key can be changed in the settings</li>
 <li>For blocks such as tapestries, if you know anything about the block entity's attribute values, you can narrow the search further</li></ul>
-<p>Client-side only.</p>
+<p><strong>Finding structures already generated</strong>: the game records every structure worldgen places, and these commands read it. They are named like Translocator Locator's searches (<code>.navtl</code> / <code>.listtl</code>).</p>
+<ul>
+<li><code>.navstructure &lt;filter&gt; [radius]</code>: the 25 nearest structures whose code contains the filter (or matches a pattern with <code>*</code>), in <a href="https://mods.vintagestory.at/show/mod/39775" target="_blank" rel="noopener">Translocator Navigator</a>'s locations window (2.2.0 or later), where <strong>Route</strong> plans a route to one and starts the on-screen guidance. Without the Navigator they are listed in chat.</li>
+<li><code>.liststructure &lt;filter&gt; [radius]</code>: the same in chat, nearest last.</li>
+<li><code>.structures [radius]</code>: every kind of structure within the radius (default 1000 blocks), how many, and how far and which way the nearest is.</li></ul>
+<p>They ask the server, and are admin-only (<code>controlserver</code>) unless the server sets <code>StructureCommandsForEveryone</code> to <code>true</code> in <code>ModConfig/SchematicLocator.json</code>. Admins can also run <code>/liststructure</code> and <code>/structures</code> on the server.</p>
+<p>Only explored land, in map regions loaded now, is searched.</p>
+<p>Install on both the server and the clients: the dialog runs on the client, the search on the server.</p>

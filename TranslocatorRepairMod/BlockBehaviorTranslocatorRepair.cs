@@ -32,15 +32,24 @@ public class BlockBehaviorTranslocatorRepair(Block block) : BlockBehavior(block)
         ref EnumHandling handling)
     {
         handling = EnumHandling.PassThrough;
+        // TEMPORARY repair logging (remove before release).
+        var held = byPlayer.InventoryManager.ActiveHotbarSlot;
+        Log(world, $"interact at {blockSel.Position} block {block.Code} unrepairable={IsUnrepairable} " +
+                   $"held {(held.Empty ? "nothing" : held.Itemstack.Collectible.Code + " x" + held.StackSize)} " +
+                   $"needs {GetStackSize(byPlayer)} mode {byPlayer.WorldData.CurrentGameMode}");
         if (!IsUnrepairable) return false;
 
         var stackSize = GetStackSize(byPlayer);
         var activeHotbarSlot = byPlayer.InventoryManager.ActiveHotbarSlot;
         if (activeHotbarSlot.Empty || activeHotbarSlot.Itemstack.Collectible.Code.Path != RepairItemPath ||
             activeHotbarSlot.StackSize < stackSize)
+        {
+            Log(world, "  not repairing: wrong item or too few");
             return false;
+        }
 
         var repaired = world.GetBlock(block.CodeWithVariant("state", "broken"));
+        Log(world, $"  broken variant {block.CodeWithVariant("state", "broken")} -> {(repaired == null ? "NOT FOUND" : repaired.Code + " id " + repaired.Id)}");
         if (repaired == null) return false;
 
         if (byPlayer.WorldData.CurrentGameMode != EnumGameMode.Creative) activeHotbarSlot.TakeOut(stackSize);
@@ -49,8 +58,13 @@ public class BlockBehaviorTranslocatorRepair(Block block) : BlockBehavior(block)
         world.BlockAccessor.SetBlock(repaired.Id, blockSel.Position);
 
         handling = EnumHandling.PreventDefault;
+        Log(world, $"  repaired: now {world.BlockAccessor.GetBlock(blockSel.Position).Code}");
         return true;
     }
+
+    // TEMPORARY repair logging (remove before release).
+    private static void Log(IWorldAccessor world, string message) =>
+        world.Logger.Notification($"[nf3ttranslocatorrepair {world.Side}] {message}");
 
     public override string GetPlacedBlockInfo(IWorldAccessor world, BlockPos pos, IPlayer forPlayer)
     {

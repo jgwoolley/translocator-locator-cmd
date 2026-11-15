@@ -284,6 +284,12 @@ subclassing before Harmony. I have not checked this against the wiki.
 
 ## 4. What to do about Nf3tVSCommon
 
+**Done (Locator 3.0.0 / Navigator 2.2.0):** option B, with Translocator Navigator as the library instead of a separate
+`nf3tcommon` mod. The shared code moved into `TranslocatorNavigatorMod/Core/`; Translocator Locator lists the Navigator as a
+dependency, references it with `Private=false` and uses its single `Context`, so there is one writer of `Nf3tData.json`.
+Dijkstra.NET was replaced by an own search (`TranslocatorPathResult`). Screenshots stays on the event bus. The notes below
+are the analysis from before.
+
 ### What actually happens today
 
 `Nf3tVSCommon` is a `ProjectReference` from `TranslocatorLocatorCmdMod` and

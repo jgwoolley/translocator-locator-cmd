@@ -6,7 +6,7 @@
     "gildedchronicles"
   ],
   "description": "Allows players to duplicate Better Ruins schematics using parchment or paper.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "requiredOnClient": false,
   "dependencies": {
     "game": "1.22.7",

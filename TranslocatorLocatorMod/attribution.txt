@@ -1,0 +1,12 @@
+=========================================
+          CREDITS & ATTRIBUTION
+=========================================
+
+Mod: Translocator Locator (nf3ttranslocatorlocator)
+Author: nf3t
+
+-----------------------------------------
+ASSET CREDITS:
+-----------------------------------------
+The lantern's model is generated from the game's own large lantern model (CreateImages/translocatorfinder/generate.py), and it
+uses only the game's textures and sounds. Vintage Story assets (c) Anego Studios.

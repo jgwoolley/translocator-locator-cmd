@@ -9,7 +9,8 @@ namespace Nf3t.VintageStory.TranslocatorShortestPath;
 
 /// <summary>
 /// A bar near the top of the screen with the next step of the route being followed, and an arrow on its right that
-/// points to the step's target relative to where the player looks (up is straight ahead).
+/// points to where the step leads relative to where the player looks (up is straight ahead), or shows that it is steeply
+/// below or above (see <see cref="Pointer"/>). For a teleport step that is the translocator to step into.
 /// </summary>
 public class HudNavigator : HudElement
 {
@@ -21,15 +22,12 @@ public class HudNavigator : HudElement
     private const double TextWidth = 520;
     private const double ArrowSize = 32;
 
-    /// <summary>Redraw the arrow only when it turns by more than this (radians, about 3 degrees).</summary>
-    private const double ArrowRedrawStep = 0.05;
-
     private readonly Navigator navigator;
     private string text = "";
     private long arrivedCallback;
 
-    /// <summary>Clockwise from straight ahead, in radians; null hides the arrow.</summary>
-    private double? arrowAngle;
+    /// <summary>What the arrow shows.</summary>
+    private Pointer arrow = Pointer.None;
 
     public HudNavigator(ICoreClientAPI capi, Navigator navigator) : base(capi)
     {
@@ -53,6 +51,9 @@ public class HudNavigator : HudElement
     public override string? ToggleKeyCombinationCode => null;
     public override bool Focusable => false;
 
+    /// <summary>Display only: never takes the mouse (clicks go through to the world or the open inventory).</summary>
+    public override bool ShouldReceiveMouseEvents() => false;
+
     /// <summary>Shows, updates or hides the HUD to match the navigator. Called on every tick while guiding.</summary>
     public void Refresh()
     {
@@ -62,12 +63,12 @@ public class HudNavigator : HudElement
             CancelArrived();
             if (IsOpened()) TryClose();
             text = "";
-            arrowAngle = null;
+            arrow = Pointer.None;
             return;
         }
 
         string next;
-        double? angle = null;
+        var pointer = Pointer.None;
         var current = guidance.Current;
         if (current == null)
         {
@@ -84,7 +85,7 @@ public class HudNavigator : HudElement
             CancelArrived();
             var player = navigator.Context.GetPlayerPos();
             next = $"Step {guidance.Index + 1}/{guidance.Steps.Count}: " + navigator.DescribeLive(current.Value, player);
-            angle = ArrowAngle(current.Value.To, player);
+            pointer = PointerTo(current.Value.Kind == StepKind.Teleport ? current.Value.From : current.Value.To);
         }
 
         if (next != text)
@@ -93,57 +94,31 @@ public class HudNavigator : HudElement
             SingleComposer.GetDynamicText("text").SetNewText(text);
         }
 
-        UpdateArrow(angle);
+        UpdateArrow(pointer);
 
         if (!IsOpened()) TryOpen();
     }
 
-    /// <summary>The target's direction relative to the camera, or null when there is none (looking straight down, or there).</summary>
-    private double? ArrowAngle(SimplePos target, SimplePos player)
+    /// <summary>The arrow towards the middle of block <paramref name="target"/>, from the player's exact position.</summary>
+    private Pointer PointerTo(SimplePos target)
     {
         var entity = capi.World.Player?.Entity;
-        if (entity == null) return null;
-        var view = entity.Pos.GetViewVector();
-        return Bearing.Relative(view.X, view.Z, target.X - player.X, target.Z - player.Z);
+        if (entity == null) return Pointer.None;
+        var pos = entity.Pos;
+        var view = pos.GetViewVector();
+        return Pointer.For(view.X, view.Z, target.X + 0.5 - pos.X, target.Y + 0.5 - pos.Y, target.Z + 0.5 - pos.Z, arrow);
     }
 
-    private void UpdateArrow(double? angle)
+    private void UpdateArrow(Pointer pointer)
     {
-        // Looking straight down has no direction: keep the last arrow rather than flicker.
-        if (angle == null && navigator.Guidance?.Current != null) return;
-        if (angle == null && arrowAngle == null) return;
-        if (angle != null && arrowAngle != null && Math.Abs(Wrap(angle.Value - arrowAngle.Value)) < ArrowRedrawStep) return;
-        arrowAngle = angle;
+        if (!ArrowDraw.NeedsRedraw(arrow, pointer)) return;
+        arrow = pointer;
         SingleComposer.GetCustomDraw("arrow").Redraw();
     }
 
-    private static double Wrap(double a) => Math.IEEERemainder(a, 2 * Math.PI);
-
     private void DrawArrow(Cairo.Context ctx, ImageSurface surface, ElementBounds bounds)
     {
-        if (arrowAngle is not { } angle) return;
-
-        var r = bounds.InnerWidth / 2 * 0.9;
-        // A dynamic custom draw paints into a surface of its own, the size of the element, so its center is the
-        // surface's center; drawX/drawY (the element's place in the whole dialog) would land outside it. Fall back to
-        // them only if the game ever hands over the dialog's shared surface instead.
-        var own = surface.Width <= Math.Ceiling(bounds.InnerWidth) + 1;
-        var cx = (own ? 0 : bounds.drawX) + bounds.InnerWidth / 2;
-        var cy = (own ? 0 : bounds.drawY) + bounds.InnerHeight / 2;
-        ctx.Save();
-        ctx.Translate(cx, cy);
-        ctx.Rotate(angle); // Cairo's y points down, so a positive angle turns clockwise, like the bearing.
-        ctx.MoveTo(0, -r);
-        ctx.LineTo(r * 0.7, r * 0.6);
-        ctx.LineTo(0, r * 0.25);
-        ctx.LineTo(-r * 0.7, r * 0.6);
-        ctx.ClosePath();
-        ctx.SetSourceRGBA(1, 1, 1, 0.95);
-        ctx.FillPreserve();
-        ctx.SetSourceRGBA(0, 0, 0, 0.6);
-        ctx.LineWidth = 1.5;
-        ctx.Stroke();
-        ctx.Restore();
+        ArrowDraw.Draw(ctx, surface, bounds, arrow);
     }
 
     private void CancelArrived()

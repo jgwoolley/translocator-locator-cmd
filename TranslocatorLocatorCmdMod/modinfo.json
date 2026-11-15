@@ -5,12 +5,13 @@
   "authors": [
     "gildedchronicles"
   ],
-  "description": "A client side mod for VintageStory which allows you to find Translocators, and optionally, add them as waypoints. An XRAY for Translocators!",
-  "version": "2.0.1",
+  "description": "Client side. Finds nearby translocators, ores, treasure and more, and lists them in chat or in the Translocator Navigator window with a route to each. An XRAY for Translocators! Requires Translocator Navigator.",
+  "version": "3.0.0",
   "side": "Client",
   "requiredOnServer": false,
   "dependencies": {
     "game": "1.22.7",
-    "survival": "1.22.7"
+    "survival": "1.22.7",
+    "nf3ttranslocatornavigator": "2.2.0"
   }
 }

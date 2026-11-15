@@ -23,7 +23,7 @@
         <Reference Include="Newtonsoft.Json">
             <HintPath>$(VINTAGE_STORY)/Lib/Newtonsoft.Json.dll</HintPath>
         </Reference>
-        <ProjectReference Include="..\Nf3tVSCommon\Nf3tVSCommon.csproj"/>
+        <ProjectReference Include="..\TranslocatorNavigatorMod\TranslocatorNavigatorMod.csproj"/>
     </ItemGroup>
 
 </Project>

@@ -5,8 +5,18 @@
 <ul>
 <li>Enter a <strong>Start</strong> and a <strong>Destination</strong> in the coordinates the game shows, or press <strong>Here</strong> to use your current position.</li>
 <li><strong>Find route</strong> lists the route step by step (walk to a translocator, teleport, walk on) and shows how far the translocators save you. <strong>Copy</strong> puts a step's coordinates on the clipboard.</li>
-<li><strong>Start guidance</strong> shows the current step at the top of the screen, with the distance and direction from where you are, and an arrow beside it that points the way relative to where you look. It moves on by itself as you travel and through translocators, and tells you when you have arrived.</li>
+<li><strong>Start guidance</strong> shows the current step at the top of the screen, with the distance and direction from where you are, and an arrow beside it that points the way relative to where you look. When the target is steeply below or above you, the arrow turns gold: pointing down to a floor line (or up to a ceiling line) when it is nearly straight below (above), or pointing the way with a small down (up) triangle when it is also off to the side. It moves on by itself as you travel and through translocators, and tells you when you have arrived. It carries on after you close the game, until you arrive or stop it.</li>
 </ul>
+<h3>World map</h3>
+<p>A <strong>Translocators</strong> layer on the world map shows every translocator you know: a teal diamond where you know where it leads, amber where you don't yet, and a line for each link. Hover one to see where it is and where it leads. While you are being guided, your destination is a larger gold diamond, kept at the edge of the map when it is off-screen, and the layer shows your route instead of every link: gold for walking, teal for jumps through translocators.</p>
+<ul>
+<li><strong>Right-click the map</strong> and pick <strong>Navigate here</strong> to plan a route to that spot (or to the translocator under the mouse) and start the on-screen guidance.</li>
+<li>The same menu has <strong>Add waypoint here</strong>, which opens the game's usual dialog, and <strong>Stop guidance</strong> while you are being guided. With the layer switched off, right-click opens the game's add-waypoint dialog straight away as usual.</li>
+</ul>
+<h3>Locations window</h3>
+<p><a href="https://mods.vintagestory.at/show/mod/39117" target="_blank" rel="noopener">Translocator Locator</a>'s <code>nav</code> commands (<code>.navtl</code>, <code>.navore</code>, ...) and Schematic Locator's <code>.navstructure</code> list what they found in a second window, with the coordinates, distance and direction. <strong>Route</strong> plans a route there and starts the on-screen guidance; <strong>Copy</strong> puts the coordinates on the clipboard. Translocators the Locator finds are added to the known translocators straight away.</p>
+<h3>Signal display</h3>
+<p>Other mods can ask for a hot/cold display instead of a route, for something whose position should not be shown: the Translocator Locator mod's Resonance Lantern uses it to lead to broken translocators. A meter above the hotbar peaks as you aim at the target (higher the closer it is, full once you are there), rings round the crosshair pulse faster the closer it is, and the text only says how strong the signal is; within the last few blocks an arrow points to it (or shows that it is below or above). It never shows coordinates or distances, and it can show together with route guidance.</p>
 <h3>Commands</h3>
 <p>Description of the commands this mod adds.</p>
 <table style="border-collapse: collapse; width: 100%;" border="1">
@@ -43,11 +53,11 @@
 </tr>
 <tr>
 <td style="width: 50%;">${DATA_PATH}/ModConfig/Nf3tConfig.json</td>
-<td style="width: 50%;">Stores common settings for all Nf3t mods.</td>
+<td style="width: 50%;">Search commands of Translocator Locator.</td>
 </tr>
 <tr>
 <td style="width: 50%;">${DATA_PATH}/ModData/Nf3tData.json</td>
-<td style="width: 50%;">Stores common data used for all Nf3t mods.</td>
+<td style="width: 50%;">Known translocators and the last route.</td>
 </tr>
 </tbody>
 </table>

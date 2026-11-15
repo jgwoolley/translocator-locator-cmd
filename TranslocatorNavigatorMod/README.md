@@ -15,13 +15,64 @@ Press **Ctrl+T** (rebindable under Controls as "Translocator Navigator") or type
   `2. Teleport to -3010, 110, 880`, and shows how far the translocators save you. **Copy** puts a step's coordinates
   on the clipboard.
 - **Start guidance** shows the current step at the top of the screen, with the distance and direction from where you
-  are, and an arrow beside it that points the way relative to where you look (up is straight ahead). It moves on by itself when you reach each step (or come out of a translocator) and says when you have arrived.
+  are, and an arrow beside it that points the way relative to where you look (up is straight ahead; for a teleport step, to the translocator to step into). When the target is steeply below or above you, the arrow turns gold: pointing down to a floor line (or up to a ceiling line) when it is nearly straight below (above), or pointing the way with a small down (up) triangle when it is also off to the side. It moves on by itself when you reach each step (or come out of a translocator) and says when you have arrived. Guidance
+  survives closing the game: when you come back to that world, the route is planned again from where you are and guidance
+  carries on, until you arrive or stop it.
   **Stop guidance** or `.tlnav stop` hides it.
 
-Only translocators you have looked at are known to the mod, so look at the translocators along your way first.
+Only translocators you have looked at (or found with Translocator Locator) are known to the mod, so look at the
+translocators along your way first.
+
+## World map
+
+A **Translocators** layer on the world map (toggle it in the map's layer list) shows every translocator you know: a teal
+diamond where you know where it leads, amber where you don't yet, and a line for each link between two places. Hover a
+translocator to see where it is and where it leads. While you are being guided, your destination is a larger gold
+diamond (at the edge of the map, in its direction, when it is off-screen).
+While you are being guided, the layer shows your route instead: gold lines for walking, teal for the jumps through
+translocators (legs already done are dimmed), only the translocators on the route, and the destination.
+
+**Right-click the map** (with the Translocators layer on) for a small menu:
+
+- **Navigate here** plans a route from where you are to that spot (or to the translocator under the mouse) and starts the
+  on-screen guidance; chat says how many steps it takes. A spot in land that isn't loaded uses your current height.
+- **Add waypoint here** opens the game's usual add-waypoint dialog (the menu replaces opening it straight away).
+- **Stop guidance**, while you are being guided.
+
+Right-clicking an existing waypoint still edits it. Switch the Translocators layer off and right-click opens the game's
+add-waypoint dialog straight away again.
+
+## Locations window
+
+[Translocator Locator](../TranslocatorLocatorCmdMod)'s `nav` commands (`.navtl`, `.navore`, ...) and
+[Schematic Locator](../SchematicLocatorMod)'s `.navstructure` list what they found in a second window: name, coordinates, distance and direction. **Route** plans a route there from where you stand and
+starts the guidance; **Copy** puts the coordinates on the clipboard. The translocators the Locator finds are added to the
+known translocators, so you don't have to look at each one first.
+
+## Signal display
+
+Other mods can ask for a hot/cold display instead of a route, for something whose position should not be shown:
+[Translocator Locator](../TranslocatorLocatorMod)'s Resonance Lantern uses it to lead to broken translocators. A meter above the hotbar peaks as you aim at
+the target (higher the closer it is, and full once you are there), rings round the crosshair pulse faster the closer it is, and the text only says how strong the signal is ("faint",
+"weak", "moderate", "strong", "very strong", "intense"); within the last few blocks an arrow points to it (or shows that it is below or above). It never shows coordinates or
+distances, and it can show at the same time as route guidance.
+
+Mods send it through the event bus (`nf3ttranslocatornavigator:signal` with `x`, `y`, `z`, `label` and optional `coneFar`,
+`coneNear`, `farDistance`, `nearDistance`, `arrowRange`; `nf3ttranslocatornavigator:signal-clear` hides it), so they don't
+need this mod installed.
+
+## Routes
+
+The route search tries every known translocator, in both directions, and chains as many as help: walk to a translocator,
+come out at its other end, walk to the next one, and so on. Only translocators whose other end is known count.
 
 Other mods can open a route too: [Screenshots](../ScreenshotsMod)' `.shots goto` plans a route to where a screenshot
 was taken and starts the guidance.
+
+For mod authors, all through the event bus (no dependency needed): `nf3ttranslocatornavigator:navigate` (a tree with
+absolute `x`, `y`, `z` and an optional `label`) plans a route and starts guidance; `nf3ttranslocatornavigator:locations`
+(a `title` and a `locations` tree array of `x`, `y`, `z`, `name` and an optional `detail`) fills the locations window;
+`nf3ttranslocatornavigator:signal` and `:signal-clear` drive the signal display (see above).
 
 ## Commands
 

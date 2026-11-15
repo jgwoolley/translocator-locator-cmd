@@ -1,5 +1,6 @@
 ﻿#nullable enable
 
+using System.Collections.Generic;
 using System.Linq;
 using Nf3t.VintageStory.Common;
 using Vintagestory.API.Client;
@@ -17,9 +18,46 @@ public class TranslocatorNavigatorModSystem : ModSystem
     /// <summary>Event bus message that plans a route from the player to a position and starts guidance.</summary>
     public const string NavigateEvent = "nf3ttranslocatornavigator:navigate";
 
+    /// <summary>
+    /// Event bus message that shows the hot/cold signal display for a position without showing the position (see
+    /// <see cref="HudSignal"/>): a tree with absolute "x", "y", "z" ints, a "label" (what is sensed, e.g. "Broken translocator")
+    /// and optional doubles "coneFar", "coneNear" (degrees), "farDistance", "nearDistance" and "arrowRange" (blocks), see
+    /// <see cref="SignalShape"/>. Sending it again moves the signal to the new position.
+    /// </summary>
+    public const string SignalEvent = "nf3ttranslocatornavigator:signal";
+
+    /// <summary>Event bus message that hides the signal display (no data needed).</summary>
+    public const string SignalClearEvent = "nf3ttranslocatornavigator:signal-clear";
+
+    /// <summary>
+    /// Event bus message that lists places in the locations window, each with a Route button (e.g. Schematic Locator's
+    /// <c>.navstructure</c>): a tree with a "title" string and a "locations" tree array, each entry with absolute "x", "y", "z"
+    /// ints, a "name" and an optional "detail" (see <see cref="NavigatorLocation"/>).
+    /// </summary>
+    public const string LocationsEvent = "nf3ttranslocatornavigator:locations";
+
+    private GuiDialogNavigator? dialog;
+    private GuiDialogLocations? locationsDialog;
+    private HudSignal? signalHud;
+
+    /// <summary>
+    /// The known translocators and the last route, saved in <c>ModData/Nf3tData.json</c>. Other mods that depend on this one
+    /// (Translocator Locator) record the translocators they find here. Null until the client side has started.
+    /// </summary>
+    public Context? Context { get; private set; }
+
+    /// <summary>The route shown in the window and followed by the HUD. Null until the client side has started.</summary>
+    public Navigator? Navigator { get; private set; }
+
     public override bool ShouldLoad(EnumAppSide side)
     {
         return side == EnumAppSide.Client;
+    }
+
+    // Before the mods that depend on this one, so Context is set when their StartClientSide runs.
+    public override double ExecuteOrder()
+    {
+        return 0.05;
     }
 
     public override void StartClientSide(ICoreClientAPI api)
@@ -27,18 +65,102 @@ public class TranslocatorNavigatorModSystem : ModSystem
         var context = new Context(api);
 
         context.Load();
+        Context = context;
 
         CreateGameTickListeners(api, context);
         CreatePathCommand(api, context);
         CreatePathHistoryCommand(api, context);
         CreateCountTranslocatorCommand(api, context);
         CreateNavigatorGui(api, context);
+
+        ResumeGuidanceWhenReady(api, context);
+
+        // The "Translocators" world map layer, with "Navigate here" on right-click. Registered before the map creates its layers.
+        api.ModLoader.GetModSystem<WorldMapManager>().RegisterMapLayer<TranslocatorMapLayer>(TranslocatorMapLayer.Code, 0.75);
     }
 
-    private static void CreateNavigatorGui(ICoreClientAPI api, Context context)
+    /// <summary>Plans a route from the player to <paramref name="goal"/>, starts the HUD guidance and shows the route.</summary>
+    public void NavigateTo(SimplePos goal, string? label = null)
+    {
+        if (Navigator == null || Context == null || dialog == null) return;
+        Navigator.FindRoute(Context.GetPlayerPos(), goal, string.IsNullOrWhiteSpace(label) ? null : label);
+        Navigator.StartGuidance();
+        dialog.ShowRoute();
+    }
+
+    /// <summary>
+    /// Guidance carries on after the game was closed: once the player is in the world, the route to the saved destination is
+    /// planned again from where they are, and guidance starts.
+    /// </summary>
+    private void ResumeGuidanceWhenReady(ICoreClientAPI api, Context context)
+    {
+        long listener = 0;
+        listener = api.Event.RegisterGameTickListener(_ =>
+        {
+            if (api.World.Player?.Entity == null || Navigator == null) return;
+            api.Event.UnregisterGameTickListener(listener);
+            if (context.SavedGuidance is not { } saved || Navigator.Guidance != null) return;
+
+            Navigator.FindRoute(context.GetPlayerPos(), saved.Goal, saved.Label);
+            var where = (saved.Label == null ? "" : saved.Label + " at ") + Navigator.Coords(saved.Goal);
+            if (Navigator.Steps.Count == 0)
+            {
+                context.SavedGuidance = null;
+                api.ShowChatMessage($"Translocator Navigator: no route to {where} any more, guidance stopped.");
+                return;
+            }
+            Navigator.StartGuidance();
+            api.ShowChatMessage($"Translocator Navigator: still guiding you to {where} ({Navigator.Steps.Count} step(s)). " +
+                                ".tlnav stop ends it.");
+        }, 1000);
+    }
+
+    /// <summary>
+    /// "Navigate here" on the world map: plans a route from the player to <paramref name="goal"/> and starts the HUD guidance,
+    /// without opening the navigator window over the map; says in chat how it went.
+    /// </summary>
+    public void NavigateFromMap(SimplePos goal, string? label = null)
+    {
+        if (Navigator == null || Context == null) return;
+        Navigator.FindRoute(Context.GetPlayerPos(), goal, label);
+        var where = (label == null ? "" : label + " at ") + Navigator.Coords(goal);
+        if (Navigator.Steps.Count == 0)
+        {
+            Context.ClientApi.ShowChatMessage($"Translocator Navigator: no route to {where}.");
+            return;
+        }
+        Navigator.StartGuidance();
+        var teleports = Navigator.Steps.Count(step => step.Kind == StepKind.Teleport);
+        Context.ClientApi.ShowChatMessage(
+            $"Translocator Navigator: guiding you to {where}, {Navigator.Steps.Count} step(s)" +
+            (teleports > 0 ? $", {teleports} through translocators" : "") + ".");
+    }
+
+    /// <summary>Shows the hot/cold signal display for <paramref name="target"/>, or moves it there.</summary>
+    public void ShowSignal(SignalTarget target)
+    {
+        signalHud?.Show(target);
+    }
+
+    /// <summary>Hides the signal display.</summary>
+    public void ClearSignal()
+    {
+        signalHud?.Clear();
+    }
+
+    /// <summary>Opens the locations window with these places, each with a button to route there.</summary>
+    public void ShowLocations(string title, IReadOnlyList<NavigatorLocation> locations)
+    {
+        locationsDialog?.Show(title, locations);
+    }
+
+    private void CreateNavigatorGui(ICoreClientAPI api, Context context)
     {
         var navigator = new Navigator(context);
+        Navigator = navigator;
         var dialog = new GuiDialogNavigator(api, navigator);
+        this.dialog = dialog;
+        locationsDialog = new GuiDialogLocations(api, navigator, location => NavigateTo(location.Pos, location.Name));
         var hud = new HudNavigator(api, navigator);
         navigator.Changed += () =>
         {
@@ -59,13 +181,45 @@ public class TranslocatorNavigatorModSystem : ModSystem
         api.Event.RegisterEventBusListener((string _, ref EnumHandling handling, IAttribute data) =>
         {
             if (data is not ITreeAttribute tree || !tree.HasAttribute("x") || !tree.HasAttribute("z")) return;
-            var goal = new SimplePos(tree.GetInt("x"), tree.GetInt("y"), tree.GetInt("z"));
-            var label = tree.GetString("label");
-            navigator.FindRoute(context.GetPlayerPos(), goal, string.IsNullOrWhiteSpace(label) ? null : label);
-            navigator.StartGuidance();
-            dialog.ShowRoute();
+            NavigateTo(new SimplePos(tree.GetInt("x"), tree.GetInt("y"), tree.GetInt("z")), tree.GetString("label"));
             handling = EnumHandling.PreventSubsequent;
         }, filterByEventName: NavigateEvent);
+
+        signalHud = new HudSignal(api);
+        api.Event.RegisterEventBusListener((string _, ref EnumHandling handling, IAttribute data) =>
+        {
+            if (data is not ITreeAttribute tree || !tree.HasAttribute("x") || !tree.HasAttribute("z")) return;
+            var defaults = new SignalShape();
+            var shape = new SignalShape(
+                tree.GetDouble("coneFar", defaults.ConeFarDegrees),
+                tree.GetDouble("coneNear", defaults.ConeNearDegrees),
+                tree.GetDouble("farDistance", defaults.FarDistance),
+                tree.GetDouble("nearDistance", defaults.NearDistance),
+                tree.GetDouble("arrowRange", defaults.ArrowRange));
+            var label = tree.GetString("label");
+            ShowSignal(new SignalTarget(tree.GetInt("x"), tree.GetInt("y"), tree.GetInt("z"),
+                string.IsNullOrWhiteSpace(label) ? "Signal" : label, shape));
+            handling = EnumHandling.PreventSubsequent;
+        }, filterByEventName: SignalEvent);
+        api.Event.RegisterEventBusListener((string _, ref EnumHandling handling, IAttribute _) =>
+        {
+            ClearSignal();
+            handling = EnumHandling.PreventSubsequent;
+        }, filterByEventName: SignalClearEvent);
+        api.Event.RegisterEventBusListener((string _, ref EnumHandling handling, IAttribute data) =>
+        {
+            if (data is not ITreeAttribute tree) return;
+            var locations = new List<NavigatorLocation>();
+            if (tree["locations"] is TreeArrayAttribute entries)
+                foreach (var entry in entries.value)
+                    locations.Add(new NavigatorLocation(
+                        entry.GetString("name") ?? "?",
+                        new SimplePos(entry.GetInt("x"), entry.GetInt("y"), entry.GetInt("z")),
+                        entry.GetString("detail")));
+            var title = tree.GetString("title");
+            ShowLocations(string.IsNullOrWhiteSpace(title) ? "Locations" : title, locations);
+            handling = EnumHandling.PreventSubsequent;
+        }, filterByEventName: LocationsEvent);
 
         api.Input.RegisterHotKey(HotkeyCode,"Translocator Navigator", GlKeys.T, HotkeyType.GUIOrOtherControls,
             ctrlPressed: true);
