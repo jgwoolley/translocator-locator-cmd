@@ -48,3 +48,45 @@ These are the project references that you should add:
 ```
 
 But then in Rider remove the unused ones: `Open Project Node / Dependencies / Right Click / Refactor This / Remove Unused References`
+
+## Choosing `side` in modinfo.json
+
+**Don't make a mod `Universal` if it also has to work for players on servers without it.** Keep it `Client`, and put the
+server part in a separate `Server` mod.
+
+What a client does with its own copy of a mod when it joins a server:
+
+| Client's mod | Server doesn't have it | Server has the same version | Server has another version |
+|---|---|---|---|
+| `Client` | works | (servers don't announce `Client` mods) | (servers don't announce `Client` mods) |
+| `Universal`, `requiredOnServer: false`, `requiredOnClient: false` | works | works | **disabled, without telling the player** |
+| `Universal`, both required (the default) | disabled | works | can't join: the game says which version is missing |
+
+- "Disabled" also takes out every mod that depends on it.
+- The version check goes by mod ID and looks at the server's side only. So publishing a client-only mod as `Universal` later
+  also disables the old `Client` versions players still have, on every server that installs the new one.
+- Servers only announce `Universal` mods. A `Server` mod is never compared with anything on the client, so its version doesn't
+  matter and it can't disable anything.
+- `Universal` with both required is right for mods that add blocks, items or entities: both sides need the same version anyway.
+- Single player doesn't do any of this.
+
+### A client mod with an optional server part
+
+[TranslocatorNavigatorMod](TranslocatorNavigatorMod) (`Client`) and [TranslocatorSharingMod](TranslocatorSharingMod) (`Server`)
+do it this way:
+
+- Both register the same network channel. The packets and the channel are one source file (`SharePackets.cs`), compiled into both
+  mods with `<Compile Include="..\..." LinkBase="Shared"/>`, so neither needs the other installed.
+- The game numbers messages in the order they are registered. Only add new ones at the end, as the two mods can be of different
+  ages.
+- The client checks `channel.Connected` before sending; it is false on servers without the server part, and sending then throws.
+- Someone who hosts from their own game needs both mods.
+
+[CenterMapMod](CenterMapMod) is still `Universal` with nothing required, so it has the version problem: 1.0.2 is disabled on a
+server with any other version.
+
+### Where this comes from
+
+Game version 1.22.7: `SystemModHandler.OnServerIdentificationReceived` (client) and `ServerMain.CreatePacketIdentification` (server)
+in `VintagestoryLib.dll`. Checked by running that client code on the built zips against made-up server mod lists. Check again
+after a major game update.

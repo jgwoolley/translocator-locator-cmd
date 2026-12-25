@@ -29,7 +29,7 @@ Various mods I have created for VintageStory
 * [ZZCakeBuild](ZZCakeBuild): Builds the Mods.
 * [CreateImages](CreateImages): These are some scripts that will generate VintageStory modicons as well as Screenshots in the correct resolution for ModDB.
 * [SchematicCli](SchematicCli): A script for analyzing schematics for tapestries. Being ported into [SchematicLocatorMod](SchematicLocatorMod)
-* [NEW_MODS.md](NEW_MODS.md): Some tips for adding new mods.
+* [NEW_MODS.md](NEW_MODS.md): Some tips for adding new mods, including which `side` to choose and why client mods should not become `Universal`.
 
 ## Old files
 Files that are no longer used.

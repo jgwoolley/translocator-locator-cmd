@@ -14,3 +14,5 @@ Adds a command to center the map at a specific coordinate, and mark it with a te
 ## Client only, or with a server
 
 The mod works fine client-only (it is not required on the server, or on other players' clients). If the mod is also on the server, shared locations are sent as network packets and every player who has the mod gets a clickable link in chat ("Name shared a location: [x, y, z]"). Players without the mod see nothing. The server fills in the sender's name itself, strips markup from names, and limits sharing to once every two seconds per player. Without the mod on the server, `.panmapshare` says that the server doesn't support it.
+
+If the server has the mod, you need the **same version**: with another version, the game disables your copy on that server without telling you (see [Choosing `side`](../NEW_MODS.md#choosing-side-in-modinfojson)).

@@ -3,6 +3,17 @@
 Vintage Story mods (C#, .NET 10, solution `Nf3tMods.sln`). Each `*Mod/` folder is one mod with a `modinfo.json`;
 `./build.sh` (Cake, `ZZCakeBuild/`) builds and packages them into `Releases/<modid>_<game>_<version>.zip`.
 
+## Mod sides: don't turn a client mod into `Universal`
+
+A client silently disables its copy of an optional `Universal` mod (and every mod that depends on it) on servers that have another
+version of it; old `Client` versions with the same mod ID are hit too. So mods that must work without anything on the server, such as
+Translocator Navigator and Translocator Locator (Command), stay `"side": "Client"`. An optional server part goes in its own
+`"side": "Server"` mod, as TranslocatorSharingMod does for the Navigator. Details, the full table and the pattern: `NEW_MODS.md`,
+"Choosing `side` in modinfo.json". Read it before changing `side`, `requiredOnClient` or `requiredOnServer`.
+
+`TranslocatorNavigatorMod/SharePackets.cs` is compiled into both mods: only add messages and `ProtoMember` numbers at the end, never
+reorder or renumber them.
+
 ## Mod database pages (mods.vintagestory.at)
 
 The ModDB API cannot create releases or edit pages, so the pages are edited by hand in the web UI. Their content
