@@ -3,7 +3,7 @@
   "moddbId": 6784,
   "urlalias": null,
   "name": "Nf3t - Translocator Navigator",
-  "side": "both",
+  "side": "client",
   "type": "mod",
   "homepageurl": "",
   "sourcecodeurl": "https://github.com/jgwoolley/translocator-locator-cmd",

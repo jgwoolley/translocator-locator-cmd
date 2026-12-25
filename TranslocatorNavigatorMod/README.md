@@ -5,7 +5,7 @@
 Mod URL: [https://mods.vintagestory.at/show/mod/39775](https://mods.vintagestory.at/show/mod/39775)
 
 A client side mod that calculates the shortest path between your current position and a target, factoring in translocator jumps as "shortcuts."
-Install it on the server too to let players [share the translocators they know](#sharing-translocators).
+It never needs anything on the server; only [sharing translocators](#sharing-translocators) does.
 
 ## Navigator window
 
@@ -55,8 +55,9 @@ message in chat with **Accept** and **Decline** links (or type `.tlshare accept`
 - A request expires after 2 minutes, and the same player can't be asked again before that, so nobody can be flooded with
   requests.
 
-Sharing needs the mod (2.3.0 or newer) on the **server** as well, which passes the messages on, and on both players' computers.
-The server doesn't store the lists. Everything else works without the mod on the server.
+Players' games can't reach each other directly, so sharing needs the small server-only mod
+[Translocator Sharing](../TranslocatorSharingMod) on the **server**. It passes the messages on and stores nothing. Both players
+need Translocator Navigator 2.3.0 or newer. Everything else in this mod works on any server.
 
 ## Locations window
 

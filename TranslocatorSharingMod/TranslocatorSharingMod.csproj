@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <OutputPath>bin\$(Configuration)\Mods\mod</OutputPath>
+        <VINTAGE_STORY>$(MSBuildProjectDirectory)/../vintagestory</VINTAGE_STORY>
+        <RootNamespace>Nf3t.VintageStory.TranslocatorSharing</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Reference Include="VintagestoryAPI">
+            <HintPath>$(VINTAGE_STORY)/VintagestoryAPI.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="protobuf-net">
+            <HintPath>$(VINTAGE_STORY)/Lib/protobuf-net.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+
+    <!-- The packets are shared with Translocator Navigator, the client half, as source: neither mod needs the other installed. -->
+    <ItemGroup>
+        <Compile Include="..\TranslocatorNavigatorMod\SharePackets.cs" LinkBase="Shared"/>
+        <Compile Include="..\TranslocatorNavigatorMod\Core\ShareLimits.cs" LinkBase="Shared"/>
+        <Compile Include="..\TranslocatorNavigatorMod\Core\SimplePos.cs" LinkBase="Shared"/>
+        <Compile Include="..\TranslocatorNavigatorMod\Core\TranslocatorEntry.cs" LinkBase="Shared"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Content Include="modinfo.json">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+    </ItemGroup>
+
+</Project>

@@ -1,7 +1,27 @@
 using Nf3t.VintageStory.Common;
 using ProtoBuf;
+using Vintagestory.API.Client;
 
 namespace Nf3t.VintageStory.TranslocatorShortestPath;
+
+/// <summary>
+/// The network channel for sharing translocators, between Translocator Navigator (clients) and Translocator Sharing (server).
+/// This file is compiled into both mods.
+/// </summary>
+public static class ShareChannel
+{
+    public const string Name = "nf3ttranslocatorsharing";
+
+    /// <summary>The game numbers messages in the order they are registered, so both mods use this. Only ever add new ones at the
+    /// end: the two mods can be of different ages.</summary>
+    public static void RegisterMessages(INetworkChannel channel)
+    {
+        channel.RegisterMessageType(typeof(ShareRequestPacket));
+        channel.RegisterMessageType(typeof(ShareAnswerPacket));
+        channel.RegisterMessageType(typeof(ShareStatusPacket));
+        channel.RegisterMessageType(typeof(ShareListPacket));
+    }
+}
 
 /// <summary>Client to server: ask a player to share translocators. Server to client: that player asks you.</summary>
 [ProtoContract]

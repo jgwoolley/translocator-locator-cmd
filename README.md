@@ -8,7 +8,8 @@ Various mods I have created for VintageStory
 
 * [Schematic Preview](https://github.com/jgwoolley/vintage-story-schematic-preview/)
 * [Translocator Locator](./TranslocatorLocatorCmdMod): Finds translocators and other blocks; requires Translocator Navigator
-* [Translocator Navigator](./TranslocatorNavigatorMod): Routes through known translocators; also holds the translocator store the Locator uses; players can share theirs if the server has it too
+* [Translocator Navigator](./TranslocatorNavigatorMod): Routes through known translocators; also holds the translocator store the Locator uses
+* [Translocator Sharing](./TranslocatorSharingMod): Server-only; not published; lets players with Translocator Navigator exchange their known translocators
 * [Water Sponge](./WaterSpongeMod)
 * [BlueprintCopyMod](./BlueprintCopyMod)
 * [TranslocatorRepairMod](./TranslocatorRepairMod)

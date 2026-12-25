@@ -39,6 +39,7 @@ public class TranslocatorNavigatorModSystem : ModSystem
     private GuiDialogNavigator? dialog;
     private GuiDialogLocations? locationsDialog;
     private HudSignal? signalHud;
+    private ShareClient? shareClient;
 
     /// <summary>
     /// The known translocators and the last route, saved in <c>ModData/Nf3tData.json</c>. Other mods that depend on this one
@@ -72,6 +73,11 @@ public class TranslocatorNavigatorModSystem : ModSystem
         CreatePathHistoryCommand(api, context);
         CreateCountTranslocatorCommand(api, context);
         CreateNavigatorGui(api, context);
+
+        // Not connected on a server without the Translocator Sharing mod; .tlshare says so then.
+        var shareChannel = api.Network.RegisterChannel(ShareChannel.Name);
+        ShareChannel.RegisterMessages(shareChannel);
+        shareClient = new ShareClient(api, shareChannel, () => Context);
 
         ResumeGuidanceWhenReady(api, context);
 

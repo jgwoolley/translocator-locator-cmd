@@ -1,8 +1,8 @@
-using Nf3t.VintageStory.Common;
+using Nf3t.VintageStory.TranslocatorShortestPath;
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
 
-namespace Nf3t.VintageStory.TranslocatorShortestPath;
+namespace Nf3t.VintageStory.TranslocatorSharing;
 
 /// <summary>
 /// The server half of sharing translocators: passes requests, answers and lists between two players, by the rules of
@@ -77,7 +77,7 @@ public class ShareServer
     {
         if (!broker.AllowPacket(from.PlayerUID, packet.PlayerUid, packet.Entries?.Count ?? 0, packet.Last, Now))
         {
-            sapi.Logger.Debug("[Translocator Navigator] Dropped a translocator list from {0}: not agreed, or too long.",
+            sapi.Logger.Debug("[Translocator Sharing] Dropped a translocator list from {0}: not agreed, or too long.",
                 from.PlayerName);
             return;
         }

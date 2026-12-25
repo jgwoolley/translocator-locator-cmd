@@ -7,7 +7,8 @@ namespace Nf3t.VintageStory.TranslocatorShortestPath;
 /// <summary>
 /// The client half of sharing translocators: the <c>.tlshare</c> commands, the request shown in chat with links to accept or
 /// decline it, and sending and receiving the lists. This player's list is only sent after they asked for the exchange or
-/// accepted it, see <see cref="ShareConsent"/>.
+/// accepted it, see <see cref="ShareConsent"/>. Clients can't reach each other directly, so the server needs the Translocator
+/// Sharing mod; without it only <c>.tlshare ask</c> does not work.
 /// </summary>
 public class ShareClient
 {
@@ -70,7 +71,7 @@ public class ShareClient
     {
         if (!channel.Connected)
             return TextCommandResult.Error(
-                "This server does not have Translocator Navigator (2.3.0 or newer), so translocators can't be shared.");
+                "This server does not have the Translocator Sharing mod, so translocators can't be shared here.");
 
         var player = capi.World.AllOnlinePlayers
             .FirstOrDefault(p => string.Equals(p.PlayerName, name, StringComparison.OrdinalIgnoreCase));
@@ -84,7 +85,7 @@ public class ShareClient
         consent.Asked(player.PlayerUID, Now);
         channel.SendPacket(new ShareRequestPacket { PlayerUid = player.PlayerUID });
         return TextCommandResult.Success(
-            $"Asked {Clean(player.PlayerName)} to share translocators (they need this mod too). If they accept within " +
+            $"Asked {Clean(player.PlayerName)} to share translocators (they need Translocator Navigator too). If they accept within " +
             $"{ShareLimits.RequestLifetimeMs / 60_000} minutes, you both get each other's full list for this world.");
     }
 
