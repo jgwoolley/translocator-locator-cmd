@@ -130,6 +130,28 @@ public class Context
         }
     }
 
+    /// <summary>Adds the translocators another player shared. What this player knows already is kept, see
+    /// <see cref="TranslocatorMerge"/>; positions outside the world are left out.</summary>
+    /// <returns>How many were not known, and of how many known ones it is now known where they lead.</returns>
+    public (int Added, int Linked) Import(IEnumerable<TranslocatorEntry> entries)
+    {
+        var blocks = ClientApi.World.BlockAccessor;
+        var mapSize = new SimplePos(blocks.MapSizeX, blocks.MapSizeY, blocks.MapSizeZ);
+        int added = 0, linked = 0;
+        foreach (var entry in entries)
+        {
+            if (!TranslocatorMerge.IsInside(entry, mapSize)) continue;
+            switch (TranslocatorMerge.Merge(Translocators, entry))
+            {
+                case MergeResult.Added: added++; break;
+                case MergeResult.Linked: linked++; break;
+            }
+        }
+
+        if (added + linked > 0) IsDirty = true;
+        return (added, linked);
+    }
+
     /// <param name="refresh">Recalculate even when the start and goal match the last path, e.g. to pick up
     /// translocators recorded since.</param>
     public TranslocatorPathResult CalculatePath(SimplePos startPos,

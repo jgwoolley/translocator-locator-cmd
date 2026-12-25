@@ -57,10 +57,7 @@ public class SaveData
             }
 
             foreach (var entry in serializedEntries)
-                // Never downgrade a known destination to "unknown".
-                if (!entries.TryGetValue(entry.Position, out var existing) ||
-                    (existing == null && entry.TargetLocation != null))
-                    entries[entry.Position] = entry.TargetLocation;
+                TranslocatorMerge.Merge(entries, entry);
         }
 
         foreach (var (savegameIdentifier, defaultSpawnPosition) in disk.DefaultSpawnPositionPerSavegame)

@@ -5,6 +5,8 @@
 Mod URL: [https://mods.vintagestory.at/show/mod/39775](https://mods.vintagestory.at/show/mod/39775)
 
 A client side mod that calculates the shortest path between your current position and a target, factoring in translocator jumps as "shortcuts."
+Install it on the server too to let players [share the translocators they know](#sharing-translocators).
+
 ## Navigator window
 
 Press **Ctrl+T** (rebindable under Controls as "Translocator Navigator") or type `.tlnav` to open the navigator window.
@@ -41,6 +43,20 @@ translocators (legs already done are dimmed), only the translocators on the rout
 
 Right-clicking an existing waypoint still edits it. Switch the Translocators layer off and right-click opens the game's
 add-waypoint dialog straight away again.
+
+## Sharing translocators
+
+Two players can exchange the translocators they know, if both agree. `.tlshare ask <player>` asks another player; they get a
+message in chat with **Accept** and **Decline** links (or type `.tlshare accept` / `.tlshare decline`).
+
+- Nothing is sent until the other player accepts. Then **both** players get the other's **full list** for this world, so asking
+  also means agreeing to send yours.
+- What you already know is kept: only translocators that are new to you are added, and destinations you didn't know yet.
+- A request expires after 2 minutes, and the same player can't be asked again before that, so nobody can be flooded with
+  requests.
+
+Sharing needs the mod (2.3.0 or newer) on the **server** as well, which passes the messages on, and on both players' computers.
+The server doesn't store the lists. Everything else works without the mod on the server.
 
 ## Locations window
 
@@ -82,3 +98,6 @@ absolute `x`, `y`, `z` and an optional `label`) plans a route and starts guidanc
 | `.pathtl`      | Shortest path to coordinates using known translocators, printed in chat.            |
 | `.pathtlhist`  | Shortest path to the previously given target, printed in chat.                      |
 | `.counttl`     | Counts the translocators seen by this mod in this world and across all worlds.      |
+| `.tlshare`     | Lists the requests to share translocators that wait for your answer.                |
+| `.tlshare ask <player>` | Asks a player to exchange full translocator lists.                         |
+| `.tlshare accept [player]`, `.tlshare decline [player]` | Answers a request; the name is only needed if several players asked. |

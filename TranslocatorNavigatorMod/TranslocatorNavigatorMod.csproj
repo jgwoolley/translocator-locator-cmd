@@ -28,6 +28,11 @@
             <HintPath>$(VINTAGE_STORY)/Lib/Newtonsoft.Json.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <!-- The packets for sharing translocators. -->
+        <Reference Include="protobuf-net">
+            <HintPath>$(VINTAGE_STORY)/Lib/protobuf-net.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <!-- The HUD draws its direction arrow with Cairo (the assembly VintagestoryAPI is built against). -->
         <Reference Include="cairo-sharp">
             <HintPath>$(VINTAGE_STORY)/Lib/cairo-sharp.dll</HintPath>

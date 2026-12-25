@@ -13,6 +13,14 @@
 <li><strong>Right-click the map</strong> and pick <strong>Navigate here</strong> to plan a route to that spot (or to the translocator under the mouse) and start the on-screen guidance.</li>
 <li>The same menu has <strong>Add waypoint here</strong>, which opens the game's usual dialog, and <strong>Stop guidance</strong> while you are being guided. With the layer switched off, right-click opens the game's add-waypoint dialog straight away as usual.</li>
 </ul>
+<h3>Sharing translocators</h3>
+<p>Two players can exchange the translocators they know, if both agree. <code>.tlshare ask [player]</code> asks another player, who gets a message in chat with <strong>Accept</strong> and <strong>Decline</strong> links.</p>
+<ul>
+<li>Nothing is sent until the other player accepts. Then <strong>both</strong> players get the other's <strong>full list</strong> for this world, so asking also means agreeing to send yours.</li>
+<li>What you already know is kept: only translocators that are new to you are added, and destinations you didn't know yet.</li>
+<li>A request expires after 2 minutes, and the same player can't be asked again before that.</li>
+<li>Sharing needs the mod on the <strong>server</strong> as well, which passes the messages on without storing the lists, and on both players' computers. Everything else works without the mod on the server.</li>
+</ul>
 <h3>Locations window</h3>
 <p><a href="https://mods.vintagestory.at/show/mod/39117" target="_blank" rel="noopener">Translocator Locator</a>'s <code>nav</code> commands (<code>.navtl</code>, <code>.navore</code>, ...) and Schematic Locator's <code>.navstructure</code> list what they found in a second window, with the coordinates, distance and direction. <strong>Route</strong> plans a route there and starts the on-screen guidance; <strong>Copy</strong> puts the coordinates on the clipboard. Translocators the Locator finds are added to the known translocators straight away.</p>
 <h3>Signal display</h3>
@@ -40,6 +48,10 @@
 <tr>
 <td style="width: 50%;">.counttl</td>
 <td style="width: 50%;">Counts the translocators seen by this mod within this world, as well as any others. Translocators are stored on the client system to prevent duplication.</td>
+</tr>
+<tr>
+<td style="width: 50%;">.tlshare</td>
+<td style="width: 50%;">Lists the requests to share translocators that wait for your answer. <code>.tlshare ask [player]</code> asks a player to exchange full lists, <code>.tlshare accept</code> and <code>.tlshare decline</code> answer a request (add the player's name if several asked).</td>
 </tr>
 </tbody>
 </table>
