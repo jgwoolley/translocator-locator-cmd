@@ -1,0 +1,16 @@
+{
+  "type": "code",
+  "modid": "nf3theadlessrender",
+  "name": "GildedChronicles - Headless Render",
+  "authors": [
+    "gildedchronicles"
+  ],
+  "description": "Development tool, not for players: renders pictures of a world from the dedicated server, then shuts it down.",
+  "version": "0.1.0",
+  "side": "Server",
+  "requiredOnClient": false,
+  "requiredOnServer": false,
+  "dependencies": {
+    "game": "1.22.7"
+  }
+}

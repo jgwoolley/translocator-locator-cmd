@@ -1,0 +1,14 @@
+{
+  "seed": "24242",
+  "days": 20,
+  "clearRadius": 7,
+  "place": [
+    { "block": "nf3tstatue:statue-large-whitemarble", "at": [0, 0], "blockEntity": { "emote": "cheer", "meshAngleY": 1.571 } },
+    { "block": "nf3tstatue:statue-small-granite", "at": [-4, 2], "blockEntity": { "emote": "wave", "meshAngleY": 1.571 } },
+    { "block": "nf3tstatue:statue-large-redmarble", "at": [6, -1], "blockEntity": { "emote": "riding", "mount": "elkbull", "elkPose": "gallop", "antlers": 6, "meshAngleY": 5.4 } }
+  ],
+  "shots": [
+    { "output": "statues.png", "yaw": 0, "distance": 11, "target": [1.5, 2, 0.5] },
+    { "output": "statues-evening.png", "yaw": -35, "distance": 12, "target": [1.5, 2, 0.5], "hour": 18 }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "seed": "24242",
+  "days": 20,
+  "clearRadius": 5,
+  "place": [
+    { "block": "nf3treliquiarum:relic-aquila-south", "at": [0, 0] },
+    { "block": "nf3treliquiarum:relic-candelabrum-south", "at": [2, 0] },
+    { "block": "nf3treliquiarum:relic-reliquary-north", "at": [-3, -1] }
+  ],
+  "shots": [
+    { "output": "relics.png", "yaw": 15, "distance": 7 }
+  ]
+}

@@ -27,6 +27,7 @@ Various mods I have created for VintageStory
 
 * [ZZCakeBuild](ZZCakeBuild): Builds the Mods.
 * [CreateImages](CreateImages): These are some scripts that will generate VintageStory modicons as well as Screenshots in the correct resolution for ModDB.
+* [HeadlessRenderMod](HeadlessRenderMod): Development tool: takes pictures of mod blocks in a generated world, without the game client running.
 * [SchematicCli](SchematicCli): A script for analyzing schematics for tapestries. Being ported into [SchematicLocatorMod](SchematicLocatorMod)
 * [NEW_MODS.md](NEW_MODS.md): Some tips for adding new mods.
 
