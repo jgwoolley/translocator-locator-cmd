@@ -421,9 +421,7 @@ const pixels = (make) => {
 export default (helpers) => ({
   out: "../ReliquiarumMod/assets/nf3treliquiarum/textures/block",
   textures: {
-    // The fallen giant: armor faded to grey-brown, eaten by rust and verdigris.
-    "armor-worn": pixels(() => worn(32, 32, 11, [110, 100, 86], [54, 46, 38], { rust: [122, 70, 38], patina: [92, 132, 110], rustAmount: 0.24, patinaAmount: 0.16, chips: 0.006, scratches: 6 })),
-    "armor-trim-worn": pixels(() => worn(32, 32, 12, [84, 76, 66], [40, 35, 30], { rust: [110, 62, 34], patina: [80, 116, 96], rustAmount: 0.3, patinaAmount: 0.12, chips: 0.008, scratches: 3 })),
+    // The fallen giant (its plates are in reliquiarum-giant.textures.mjs): what shows between them, the seal's wax and parchment.
     "joint-worn": pixels(() => worn(16, 16, 13, [40, 37, 34], [20, 18, 16], { rust: [80, 48, 30], rustAmount: 0.2 })),
     "wax-worn": pixels(() => worn(16, 16, 14, [128, 30, 24], [64, 16, 14], { chips: 0.04 })),
     "parchment-worn": pixels(() => parchment(15)),

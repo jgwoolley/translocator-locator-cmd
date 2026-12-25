@@ -5,6 +5,8 @@
 // y up, z south (the figures face south); a positive x rotation tips an upright part forward (south), a hanging limb swings
 // forward with a negative one; a positive z rotation swings a hanging limb east. Skulls are the game's own human skull
 // (`vanillaSkull`), copied element for element.
+import { giantBuilder, panelBox } from "./reliquiarum-giant.mjs";
+
 const T = "nf3treliquiarum:block/";
 
 // survival/shapes/item/clutter/skull/humanoid.json, the "skull" element and its "inside skull" child, as in the game (1.22.7).
@@ -20,69 +22,15 @@ export default ({ box, joint, gameShape, statue, animationPose, prism }) => {
     joint(at, { name, rot: [tilt[0], 90 + turn, tilt[1]], children: [joint([-0.5, 0, 0], { name: name + "centre", children: [structuredClone(SKULL)] })] });
   const lo = (a, b) => Math.min(a, b), hi = (a, b) => Math.max(a, b);
 
-  // ---- Armored giant: power armor over a body twice a man's size. Pelvis at the joint; legs hang from it, the torso rises from
-  // it. Pose: { torso, head, armE, armW: { sh, el, hold }, legE, legW: { hip, knee, foot } } (rotations), `seal` puts a purity seal
-  // (wax and parchment) on the west pauldron. `hold` is a list of elements in the hand's frame (the hand at 0, -7, 0 of the
-  // forearm, which points along -y).
-  const armoredGiant = (pose) => {
-    const arm = (s, a) => joint([s * 6.4, 8, 0], { name: "arm", rot: a.sh, children: [
-      box([-1.6, -5.4, -1.6], [1.6, 0, 1.6], "armor", { name: "upperarm" }),
-      box([-1.9, -6.2, -1.9], [1.9, -5, 1.9], "joint", { name: "elbow" }),
-      joint([0, -5.6, 0], { name: "forearmjoint", rot: a.el, children: [
-        box([-1.7, -5.2, -1.7], [1.7, 0, 1.7], "armor", { name: "forearm" }),
-        box([-1.9, -7.8, -1.9], [1.9, -5.2, 1.9], "armor", { name: "gauntlet" }),
-        ...(a.hold ?? []),
-      ] }),
-    ] });
-    const pauldron = (s) => joint([s * 6.4, 8.6, 0], { name: "pauldron", rot: [0, 0, s * 10], children: [
-      box([-3, -2, -3.4], [3, 2.4, 3.4], "armor", { name: "pauldron" }),
-      box([-2.6, 2.4, -3], [2.6, 3.2, 3], "armor", { name: "pauldrontop" }),
-      box([-3.2, -2.6, -3.6], [3.2, -1.8, 3.6], "trim", { name: "pauldronrim" }),
-      ...(s < 0 && pose.seal ? [
-        box([-1.1, -0.6, 3.4], [1.1, 1.6, 3.8], "wax", { name: "sealwax" }),
-        ...[-0.7, 0.1].map((x, i) => box([x, -4.2 - i, 3.45], [x + 0.6, -0.2, 3.55], "parchment", { name: "sealstrip" })),
-      ] : []),
-    ] });
-    const leg = (s, l) => joint([s * 2.2, -0.6, 0], { name: "leg", rot: l.hip, children: [
-      box([-1.8, -7, -1.9], [1.8, 0, 1.9], "armor", { name: "thigh" }),
-      box([-2, -3, 1.8], [2, 0.4, 2.4], "armor", { name: "tasset" }),
-      joint([0, -7, 0], { name: "knee", rot: l.knee, children: [
-        // The knee itself, round the pivot: fills the corner a bent knee leaves between thigh and shin, and holds the kneepad.
-        box([-1.7, -1.9, -2], [1.7, 1.9, 2], "joint", { name: "kneejoint" }),
-        box([-1.9, -1.2, 1.2], [1.9, 1.6, 2.7], "trim", { name: "kneepad" }),
-        box([-1.8, -7, -1.9], [1.8, 0, 1.9], "armor", { name: "shin" }),
-        joint([0, -7, 0], { name: "ankle", rot: l.foot ?? [0, 0, 0], children: [
-          box([-2, -2.2, -2.2], [2, 0, 3.8], "armor", { name: "boot" }),
-        ] }),
-      ] }),
-    ] });
-    const head = joint([0, 9.6, 0.4], { name: "head", rot: pose.head, children: [
-      box([-2.1, 0, -2.2], [2.1, 4.4, 2.3], "armor", { name: "helmet" }),
-      box([-1, 0.3, 2.3], [1, 1.4, 2.7], "joint", { name: "grille" }),
-      box([-1.7, 2.2, 2.3], [-0.4, 3, 2.45], "lens", { name: "lens" }),
-      box([0.4, 2.2, 2.3], [1.7, 3, 2.45], "lens", { name: "lens" }),
-    ] });
-    const torso = joint([0, 1.2, 0], { name: "torso", rot: pose.torso, children: [
-      box([-3.6, 0, -2.6], [3.6, 3, 2.6], "joint", { name: "abdomen" }),
-      box([-4.6, 3, -3.2], [4.6, 9, 3.2], "armor", { name: "chest" }),
-      box([-3, 5, 3.2], [3, 7.4, 3.7], "trim", { name: "chestemblem" }),
-      box([-2.8, 8.6, -2.4], [2.8, 9.8, 2.4], "armor", { name: "collar" }),
-      box([-4, 3.4, -6.6], [4, 10, -3.2], "armor", { name: "backpack" }),
-      ...[-2.6, 2.6].map((x) => box([x - 0.8, 10, -6.2], [x + 0.8, 11.8, -4.6], "joint", { name: "exhaust" })),
-      head, pauldron(1), pauldron(-1), arm(1, pose.armE), arm(-1, pose.armW),
-    ] });
-    return [
-      box([-4, -1, -2.8], [4, 1.4, 2.8], "armor", { name: "pelvis" }),
-      box([-0.9, -0.6, 2.8], [0.9, 1, 3.3], "trim", { name: "buckle" }),
-      torso, leg(1, pose.legE), leg(-1, pose.legW),
-    ];
-  };
+  // ---- Armored giant: power armor over a body twice a man's size; the builder, its pose and its plates are in reliquiarum-giant.mjs.
+  const armoredGiant = giantBuilder({ box, joint });
+  const plated = panelBox(box); // for the "trim" of what he holds: that texture is a sheet of panels, not a tile
   // Held in an armored hand: a heavy gun along the forearm (barrel forward), and a sword hilt (blade down along -y).
   const gun = [
     box([-1.2, -12.5, -1.6], [1.2, -5.6, 1.6], "gunmetal", { name: "gunbody" }),
     box([-0.6, -16, -0.2], [0.6, -12.5, 1], "gunmetal", { name: "barrel" }),
     box([-0.9, -10.6, -4.4], [0.9, -8.2, -1.6], "gunmetal", { name: "magazine" }),
-    box([-1.3, -7.6, 1.6], [1.3, -5.4, 2.2], "trim", { name: "gunplate" }),
+    plated("gunplate", [-1.3, -7.6, 1.6], [1.3, -5.4, 2.2], "trim"),
   ];
 
   // ---- Artificer: a robed machine-priest. The robe is a stack of boxes narrowing upward; under the cowl a steel mask with one
@@ -200,16 +148,16 @@ export default ({ box, joint, gameShape, statue, animationPose, prism }) => {
   ];
 
   // ---- The poses -----------------------------------------------------------------------------------------------------------
-  const giantTextures = (armor, trim = "armor-trim-brass") => ({ armor: T + armor, trim: T + trim, joint: T + "joint-worn", lens: T + "lens-dead",
-    wax: T + "wax-worn", parchment: T + "parchment-worn", gunmetal: T + "automaton-dark", steel: T + "steel-dull",
-    stone: T + "rubble-stone", ...SKULL_TEXTURES });
+  const giantTextures = (color, trim = "brass") => ({ plate: T + "giant-plate-" + color, trim: T + "giant-trim-" + trim, joint: T + "joint-worn",
+    hose: T + "giant-hose", lens: T + "giant-lens", lensdead: T + "giant-lens-dead", wax: T + "wax-worn", parchment: T + "parchment-worn", gunmetal: T + "automaton-dark",
+    steel: T + "steel-dull", stone: T + "rubble-stone", ...SKULL_TEXTURES });
 
   // Kneeling vigil: on the east knee, head bowed, both hands on the pommel of a great sword planted point down before him.
   const sword = [
     box([7.2, 0, 13.2], [8.8, 9, 13.8], "steel", { name: "blade" }),
-    box([5.4, 9, 12.9], [10.6, 10.2, 14.1], "trim", { name: "crossguard" }),
+    plated("crossguard", [5.4, 9, 12.9], [10.6, 10.2, 14.1], "trim"),
     box([7.4, 10.2, 13.1], [8.6, 13.4, 13.9], "joint", { name: "grip" }),
-    box([7, 13.4, 12.9], [9, 14.6, 14.1], "trim", { name: "pommel" }),
+    plated("pommel", [7, 13.4, 12.9], [9, 14.6, 14.1], "trim"),
   ];
   const giantKneeling = [
     joint([8, 9.8, 6], { name: "giant", children: armoredGiant({
@@ -304,7 +252,7 @@ export default ({ box, joint, gameShape, statue, animationPose, prism }) => {
   // back; the deathless, braced over him, has driven its rifle blade into his chest. His gun lies where he dropped it.
   const giantSword = [
     box([-0.6, -9.2, -0.6], [0.6, -5.8, 0.6], "joint", { name: "grip" }),
-    box([-0.9, -10.4, -2.8], [0.9, -9.2, 2.8], "trim", { name: "crossguard" }),
+    plated("crossguard", [-0.9, -10.4, -2.8], [0.9, -9.2, 2.8], "trim"),
     box([-0.3, -22, -1.1], [0.3, -10.4, 1.1], "steel", { name: "blade" }),
     box([-0.25, -23.2, -0.6], [0.25, -22, 0.6], "steel", { name: "bladetip" }),
   ];
@@ -321,7 +269,7 @@ export default ({ box, joint, gameShape, statue, animationPose, prism }) => {
       armE: { sh: [-62, 0, -10], el: [-43, 0, 0], hold: rifle }, armW: { sh: [-58, 0, -10], el: [-34, 0, 30] },
       legE: { hip: [-18, 0, 6], knee: [24, 0, 0] }, legW: { hip: [22, 0, -4], knee: [8, 0, 0] },
     }) }),
-    joint([13, -0.33, 21], { name: "droppedgun", rot: [0, -60, 90], children: gun }),
+    joint([13, -0.62, 21], { name: "droppedgun", rot: [0, -60, 90], children: gun }),
   ];
 
   // ---- Furniture and curios for building a ruin. They use the game's own textures wherever one fits (stone, brick, wood, iron,
@@ -647,9 +595,9 @@ export default ({ box, joint, gameShape, statue, animationPose, prism }) => {
     // Each shape's inventory icon is kept in relic.json by vsdev shape (its origin follows the model; a scale tuned by eye stays).
     gui: { file: "../ReliquiarumMod/assets/nf3treliquiarum/blocktypes/relic.json", key: "*-{name}-*", rotateY: 180, keepScale: true },
     shapes: {
-      giantkneeling: { ground: true, textures: giantTextures("armor-blue-worn"), elements: giantKneeling },
-      giantguard: { ground: true, textures: giantTextures("armor-black-worn"), elements: giantGuard },
-      giantprone: { textures: giantTextures("armor-worn", "armor-trim-worn"), elements: giantProne },
+      giantkneeling: { ground: true, textures: giantTextures("blue"), elements: giantKneeling },
+      giantguard: { ground: true, textures: giantTextures("black"), elements: giantGuard },
+      giantprone: { textures: giantTextures("worn", "worn"), elements: giantProne },
       artificerleaning: { ground: true, textures: artificerTextures, elements: artificerLeaning },
       artificerkneeling: { ground: true, textures: { ...artificerTextures, stone: T + "rubble-stone" }, elements: artificerKneeling },
       deathlessstanding: { ground: true, textures: deathlessTextures, elements: deathlessStanding },
@@ -670,7 +618,7 @@ export default ({ box, joint, gameShape, statue, animationPose, prism }) => {
       warcasing: { textures: warTextures, elements: warCasing },
       warcasingbroken: { textures: warTextures, elements: brokenCasing },
       deathlesskneeling: { ground: true, textures: deathlessTextures, elements: deathlessKneeling },
-      lastclash: { ground: true, textures: { ...giantTextures("armor-blue-worn"), ...deathlessTextures }, elements: lastClash },
+      lastclash: { ground: true, textures: { ...giantTextures("blue"), ...deathlessTextures }, elements: lastClash },
     },
   };
 };

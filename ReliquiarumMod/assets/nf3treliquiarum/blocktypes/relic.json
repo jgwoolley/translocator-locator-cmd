@@ -16,13 +16,13 @@
     "*-east": { "base": "block/{type}", "rotateY": 270 }
   },
   "guiTransformByType": {
-    "*-lastclash-*": { "rotation": { "x": -22.6, "y": -45.3, "z": 0 }, "origin": { "x": 0.37, "y": 0.96, "z": 0.25 }, "scale": 0.34 },
-    "*-fallengiant-*": { "rotation": { "x": -22.6, "y": -45.3, "z": 0 }, "origin": { "x": 0.62, "y": 1.13, "z": -0.39 }, "scale": 0.38 },
+    "*-lastclash-*": { "rotation": { "x": -22.6, "y": -45.3, "z": 0 }, "origin": { "x": 0.38, "y": 0.97, "z": 0.25 }, "scale": 0.34 },
+    "*-fallengiant-*": { "rotation": { "x": -22.6, "y": -45.3, "z": 0 }, "origin": { "x": 0.55, "y": 1.07, "z": -0.28 }, "scale": 0.38 },
     "*-reliquary-*": { "rotation": { "x": -22.6, "y": -45.3, "z": 0 }, "origin": { "x": 0.5, "y": 0.89, "z": 0.5 }, "scale": 0.67 },
     "*-stasispod-*": { "rotation": { "x": -22.6, "y": -45.3, "z": 0 }, "origin": { "x": 0.42, "y": 1.36, "z": 0.16 }, "scale": 0.4 },
     "*-scarab-*": { "rotation": { "x": -22.6, "y": -45.3, "z": 0 }, "origin": { "x": 0.61, "y": 0.35, "z": 0.28 }, "scale": 0.66 },
     "*-aquila-*": { "rotation": { "x": -22.6, "y": -45.3, "z": 0 }, "origin": { "x": 0.5, "y": 0.45, "z": 0.5 }, "scale": 1 },
-    "*-giantprone-*": { "rotation": { "x": -22.6, "y": -45.3, "z": 0 }, "origin": { "x": 0.47, "y": 0.46, "z": 0.56 }, "scale": 0.38 },
+    "*-giantprone-*": { "rotation": { "x": -22.6, "y": -45.3, "z": 0 }, "origin": { "x": 0.47, "y": 0.48, "z": 0.56 }, "scale": 0.38 },
     "*-deathlessstanding-*": { "rotation": { "x": -22.6, "y": -45.3, "z": 0 }, "origin": { "x": 0.5, "y": 1, "z": 0.08 }, "scale": 0.48 },
     "*-deathlesskneeling-*": { "rotation": { "x": -22.6, "y": -45.3, "z": 0 }, "origin": { "x": 0.54, "y": 0.78, "z": 0.68 }, "scale": 0.61 },
     "*-lectern-*": { "rotation": { "x": -22.6, "y": -45.3, "z": 0 }, "origin": { "x": 0.59, "y": 0.51, "z": 0.37 }, "scale": 0.94 },

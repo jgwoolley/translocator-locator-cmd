@@ -4,6 +4,8 @@
 //   vsdev shape CreateImages/reliquiarum-relics.shapes.mjs
 // Ported from the Python generator these relics were first made with (reliquiarum_shapes.py), number for number: a box turns about its
 // `from` corner unless an origin is given (`B`), a joint about itself (`J`). Units are the game's: 16 = one block, x east, y up, z south.
+import { giantBuilder } from "./reliquiarum-giant.mjs";
+
 const T = "nf3treliquiarum:block/";
 const FULL = [0, 0, 16, 16];
 
@@ -135,94 +137,19 @@ export default (h) => {
   const { box, relief } = h;
   const { B, J, octagon, eagle } = builders(h);
 
-  // ---- The fallen giant: a huge armored warrior slumped against a wall, its paint long gone, eaten by rust.
+  // ---- The fallen giant: a huge armored warrior slumped against a wall, its paint long gone, rust eating in from the edges. The
+  // shared giant (reliquiarum-giant.mjs) at nearly twice its size: hips on the ground, back against the wall to the north, one hand
+  // slid down beside it, the other across its lap.
   const ARMOR = {
-    plate: T + "armor-worn", trim: T + "armor-trim-worn", joint: T + "joint-worn",
-    lens: "game:block/cloth/basic/red", deadlens: "game:block/cloth/basic/gray", wax: T + "wax-worn", paper: T + "parchment-worn",
+    plate: T + "giant-plate-worn", trim: T + "giant-trim-worn", joint: T + "joint-worn",
+    hose: T + "giant-hose", lens: T + "giant-lens", lensdead: T + "giant-lens-dead", wax: T + "wax-worn", parchment: T + "parchment-worn",
   };
-  // A wax disc with parchment strips hanging below it, on a surface facing south at `at` (the disc's centre).
-  const puritySeal = (name, [x, y, z], strips = [9, 7, 10]) => [
-    B(`${name} wax`, [x - 2, y - 2, z], [x + 2, y + 2, z + 1], "wax"),
-    B(`${name} wax rim`, [x - 2.5, y - 1.5, z - 0.2], [x + 2.5, y + 1.5, z + 0.7], "wax"),
-    B(`${name} wax rim2`, [x - 1.5, y - 2.5, z - 0.2], [x + 1.5, y + 2.5, z + 0.7], "wax"),
-    ...strips.map((length, i) => {
-      const sx = x - 1.8 + i * 1.3;
-      return B(`${name} strip ${i}`, [sx, y - 1 - length, z + 0.7], [sx + 1.1, y - 1, z + 0.9], "paper", { rot: [0, 0, (i - 1) * 6], origin: [sx + 0.5, y - 1, z + 0.8] });
-    }),
-  ];
-  const helmet = () => [
-    B("helmet", [-4.5, 0, -4.5], [4.5, 9, 4.5], "plate"),
-    B("helmet crown", [-3.5, 9, -3.5], [3.5, 10, 3.5], "plate"),
-    B("brow", [-4.7, 5.5, 3.8], [4.7, 6.7, 5], "trim"),
-    B("lens left", [-3.6, 3.6, 4.4], [-1.1, 5.4, 4.9], "deadlens"),
-    B("lens right", [1.1, 3.6, 4.4], [3.6, 5.4, 4.9], "lens"),
-    // The rebreather sits close to the face (1 px proud of it), so it reads as a grille, not a snout.
-    B("rebreather", [-1.7, 0.4, 4.3], [1.7, 3.3, 5.5], "trim"),
-    ...[0, 1, 2].map((i) => B(`grille slit ${i}`, [-1.25 + i * 1, 0.9, 5.5], [-0.75 + i * 1, 2.8, 5.6], "joint")),
-    B("cheek left", [-4.7, 0, 1], [-3, 3.5, 4.7], "trim"),
-    B("cheek right", [3, 0, 1], [4.7, 3.5, 4.7], "trim"),
-  ];
-  // A big rounded shoulder plate; side is -1 (west) or 1 (east).
-  const pauldron = (s) => {
-    const [lo, hi] = s < 0 ? [-6, 3] : [-3, 6];
-    return [
-      B("pad", [lo, -3, -7], [hi, 6, 7], "plate"),
-      B("pad dome", [lo + 1, 6, -6], [hi - 1, 8, 6], "plate"),
-      B("pad dome top", [lo + 2.5, 8, -4.5], [hi - 2.5, 9, 4.5], "plate"),
-      B("pad rim", [lo - 0.5, -4, -7.5], [hi + 0.5, -2.5, 7.5], "trim"),
-    ];
-  };
-  // Upper arm hanging from a shoulder joint, forearm and gauntlet below it.
-  const arm = (name, foreRot, handRot) => {
-    const gauntlet = [B(`${name} gauntlet`, [-3.2, -5, -3.2], [3.2, 0, 3.2], "plate"), B(`${name} fingers`, [-3, -8, -2.5], [3, -5, 2.5], "trim")];
-    const fore = [B(`${name} forearm`, [-2.8, -9, -2.8], [2.8, 0, 2.8], "plate"), B(`${name} vambrace`, [-3.2, -8, -3.2], [3.2, -4, 3.2], "trim"),
-      J(`${name} wrist`, [0, -9, 0], handRot, gauntlet)];
-    return [B(`${name} upper`, [-2.5, -10, -2.5], [2.5, 0, 2.5], "joint"), B(`${name} elbow`, [-3, -11.5, -3], [3, -8.5, 3], "trim"),
-      J(`${name} elbow joint`, [0, -10, 0], foreRot, fore)];
-  };
-  // Thigh pointing forward (+z) from the hip, shin and boot continuing from the knee.
-  const leg = (name, shinRot, footRot) => {
-    const boot = [B(`${name} boot`, [-3.6, -3, -3], [3.6, 3.5, 4.5], "plate"), B(`${name} toe`, [-3.4, -3, 4.5], [3.4, 2, 7], "plate"),
-      B(`${name} sole`, [-3.8, -4, -3.2], [3.8, -3, 7.2], "trim")];
-    const shin = [B(`${name} shin`, [-3, -3, 0], [3, 3.5, 13], "plate"), B(`${name} greave`, [-3.3, 1, 2], [3.3, 4, 11], "plate"),
-      J(`${name} ankle`, [0, 0, 13], footRot, boot)];
-    return [B(`${name} thigh`, [-3.5, -3.5, 0], [3.5, 4, 14], "plate"), B(`${name} hip plate`, [-4, -1, -1], [4, 4.5, 6], "trim"),
-      B(`${name} knee`, [-3.2, -2.5, 12], [3.2, 4.5, 16.5], "trim"), J(`${name} knee joint`, [0, 0, 14], shinRot, shin)];
-  };
-  const fallenGiant = () => {
-    const head = J("neck", [0, 21, 1], [16, 14, -20], helmet());
-    const leftShoulder = J("left shoulder", [-10, 17, -0.5], [0, 0, 10], [...pauldron(-1), ...puritySeal("seal", [-1.5, 2, 7])]);
-    const rightShoulder = J("right shoulder", [10, 17, -0.5], [0, 0, -10], pauldron(1));
-    const torso = [
-      B("abdomen", [-7, 0, -5], [7, 8, 5], "joint"),
-      B("abdomen plates", [-6, 1, 4], [6, 7, 6], "plate"),
-      B("belt", [-7.5, -1, -5.5], [7.5, 2, 5.5], "trim"),
-      B("buckle", [-2, -1.5, 5.5], [2, 2.5, 6.5], "plate"),
-      B("chest", [-9, 7, -6], [9, 21, 6], "plate"),
-      B("chest plate", [-8, 9, 6], [8, 19, 7.5], "plate"),
-      B("chest ridge", [-8.5, 15, 7], [8.5, 16.5, 8.5], "trim"),
-      // The wound that killed it: a hole punched through the chest plate.
-      B("wound", [2, 10.5, 7.4], [5.5, 13.5, 7.6], "joint"),
-      B("wound edge", [1.5, 11, 7.5], [6, 13, 7.8], "trim"),
-      B("collar", [-5, 20, -4], [5, 23, 4], "trim"),
-      B("backpack", [-7.5, 8, -12], [7.5, 23, -6], "plate"),
-      B("backpack trim", [-8, 12, -12.5], [8, 14, -5.5], "trim"),
-      B("vent left", [-6.5, 20, -11], [-2.5, 27, -7], "trim"),
-      B("vent right", [2.5, 20, -11], [6.5, 27, -7], "trim"),
-      B("vent left mouth", [-6, 27, -10.5], [-3, 27.5, -7.5], "joint"),
-      B("vent right mouth", [3, 27, -10.5], [6, 27.5, -7.5], "joint"),
-      head, leftShoulder, rightShoulder,
-      // The right arm has slid down beside the body; the left lies across the lap.
-      J("right arm", [11.5, 15, 0], [-4, 0, -12], arm("right arm", [-78, 0, 0], [-12, 0, 0])),
-      J("left arm", [-11.5, 15, 0], [-42, 0, 16], arm("left arm", [-55, 0, 0], [0, 0, 0])),
-    ];
-    const legs = [
-      J("right leg", [5, 0, 0], [-2, 10, 0], leg("right leg", [4, 0, 0], [-80, 0, 0])),
-      J("left leg", [-5, 0, 0], [-14, -12, 0], leg("left leg", [26, 0, 0], [-68, 0, 0])),
-    ];
-    // Hips above the ground (settled onto it), back against the north wall of a two-block-wide spot, leaning back on the wall.
-    return [J("hips", [8, 5, 13], null, [J("waist", [0, 0, 0], [-8, 0, 5], torso), ...legs], { ground: true })];
-  };
+  const fallenGiant = () => [J("hips", [8, 5, 13], null, h.scaled(1.7, giantBuilder(h)({
+    seal: true, wound: true,
+    torso: [-8, 0, 5], head: [22, 14, -14],
+    armE: { sh: [4, 0, 8], el: [-58, 0, 0] }, armW: { sh: [-42, 0, -14], el: [-55, 0, 30] },
+    legE: { hip: [-90, 0, 12], knee: [4, 0, 0], foot: [6, 0, 0] }, legW: { hip: [-102, 0, -14], knee: [26, 0, 0], foot: [10, 0, 0] },
+  })), { ground: true })];
 
   // ---- The gilded eagle: the eagle on a post, on a stepped round pedestal. A little wider than its block.
   const aquila = () => [

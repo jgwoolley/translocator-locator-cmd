@@ -15,7 +15,7 @@ colossus, artificers, skull drone, withered throne, kneeling and guarding giants
 brazier, saint's head, skull pillar, angels, war casings, suited effigy, target bots, animatronics) were cut and kept in
 `ReliquiarumModBackup/`. The generators below still write all of them (and their textures) into this mod, so build only
 what changed with `--only` (`vsdev shape CreateImages/reliquiarum-grimdark.shapes.mjs --only lastclash`, `vsdev texture ...
---only armor-blue-worn`), or delete the extras again after a full run.
+--only deathless-metal`), or delete the extras again after a full run.
 
 The imperial reliquary and three shrines are placed by worldgen so far (the last clash is out of worldgen for now) (see [Worldgen](#worldgen)), and there is no ModDB page (`vsdev moddb` reports it as not published, no page).
 
@@ -23,11 +23,11 @@ The imperial reliquary and three shrines are placed by worldgen so far (the last
 
 | Shape | What | Size |
 | --- | --- | --- |
-| `fallengiant.json` | A giant slumped against a wall, paint gone, armor eaten by rust and verdigris, one lens still faintly red, a wound in the chest, a purity seal (wax and parchment strips) on the left shoulder plate | about 2 x 2.5 x 2 blocks, back to the north |
+| `fallengiant.json` | A giant slumped against a wall, paint gone, grey armor with rust creeping in from its lower edges and dull brass rims, one lens still faintly red, a wound in the chest, a purity seal (wax and parchment strips) on the left shoulder plate | about 2 x 2.5 x 2 blocks, back to the north |
 | `reliquary.json` | Gothic worn-bronze shrine: a bone behind glass framed by rune bands and skull roundels, keyhole plate, chains, a pediment with a gilt two-headed eagle in a dark niche between two pinnacles, a winged skull on top | 14 x 7 px footprint, about 1.8 blocks tall |
 | `stasispod.json` | A destroyed, long-dead automaton spilled from a shattered coffin-shaped stasis pod: no light left, its blackened frame against the pod's dull grey inside, shards in the frame and on the floor, the upper right of the frame broken off, the spilled fluid dried to a crust, one canister drained and one knocked over; the automaton on one knee, an arm torn off, a leg snapped | about 2 x 3 x 1.6 blocks, back to the north |
 | `scarab.json` | A broken mechanical beetle rolled onto its side: grey domed shell cracked open (the chunk lies beside it), dark sensor eye under vent slats, one leg torn off and lying nearby, one snapped, one mandible broken short | about 1.4 x 0.7 x 1.6 blocks |
-| `giantprone.json` | An armored giant stripped to rust and verdigris, fallen face down, one arm reaching forward, the gun out of reach, a game skull nearby | about 2 x 1 x 2.5 blocks, head to the south |
+| `giantprone.json` | An armored giant stripped to grey metal and rust, fallen face down, one arm reaching forward, the gun out of reach, a game skull nearby | about 2 x 1 x 2.5 blocks, head to the south |
 | `deathlessstanding.json` | A deathless warrior (a skeleton of dark living metal with a ridged skull, dim green eyes and core) standing dormant, its rifle with a blade under the barrel held across its body | about 0.8 x 2 x 1.3 blocks, facing south |
 | `deathlesskneeling.json` | A deathless warrior collapsed on its knees, slumped forward, arms hanging, its rifle dropped beside it | about 0.9 x 1.6 x 1.3 blocks, facing south |
 | `lectern.json` | A stone pedestal with a slanted dark-wood desk and a great red-bound book open on it, a skull and a candle at its foot (19 boxes) | about 0.9 x 1 x 0.7 blocks |
@@ -41,7 +41,7 @@ The imperial reliquary and three shrines are placed by worldgen so far (the last
 | `aquila.json` | A small gilded statue: a two-headed eagle with spread, layered wings (flight feathers and coverts), scalloped breast plumage, hooked beaks, fanned tail and clawed legs, on a post over a stepped round pedestal | about 1 block wide (wing tips reach half a pixel past each side), 0.9 tall |
 | `eaglebanner.json` | A standing banner: tattered black cloth with gold trim hung by loops from a crossbar, embroidered with the two-headed eagle, a line of glyphs and a skull; a small gilt eagle on top of the bronze pole, gilt cords with tassels at the bar's ends | cloth 1 block wide, 2.9 blocks tall with the finial |
 | `cogbanner.json` | The same stand in rusted iron and bronze: rust-red cloth with black and bone trim, a cog wheel with a skull on it split down the middle (black wheel and bone skull on one side, bone wheel and a black machine skull with a lens eye on the other), three rows of punched-tape marks; a toothed wheel on top of the pole, chains with weights at the bar's ends | as the eagle banner |
-| `lastclash.json` | The last clash: an armored giant in faded blue armor and a deathless warrior who killed each other and never fell (125 boxes). The giant, down on one knee and facing north, has run his sword through the deathless's glowing core, the point out of its back, and grips its rifle with his other hand; the deathless, braced over him, has driven its rifle blade into his chest. His gun lies beside his knee | about 1.5 x 1.9 x 2.9 blocks, the deathless to the north |
+| `lastclash.json` | The last clash: an armored giant in blue armor with brass rims and a deathless warrior who killed each other and never fell. The giant, down on one knee and facing north, has run his sword through the deathless's glowing core, the point out of its back, and grips its rifle with his other hand; the deathless, braced over him, has driven its rifle blade into his chest. His gun lies beside his knee | about 1.5 x 1.9 x 2.9 blocks, the deathless to the north |
 
 ## Original designs
 
@@ -105,6 +105,7 @@ Never edit the shape JSON or the PNGs: edit the generator and run it again. Shap
 
 | Relics | Shapes | Textures |
 | --- | --- | --- |
+| the armored giants' body and plates (used by the two shape specs below) | `CreateImages/reliquiarum-giant.mjs` (a module, not a spec) | `vsdev texture CreateImages/reliquiarum-giant.textures.mjs` |
 | fallen giant, reliquary, stasis pod, scarab, eagle statue, both banners | `vsdev shape CreateImages/reliquiarum-relics.shapes.mjs` | `vsdev texture CreateImages/reliquiarum-relics.textures.mjs` |
 | crate, sentinel, sun disc, sun idol, skull plaque, eye core, rift gun, boots, brass scroll, colossus, artificer, skull drone, withered throne, hunched gilt statue, ember crystal, painted wing, suited effigy, the three target bots, the four animatronics | `vsdev shape CreateImages/reliquiarum-ruins.shapes.mjs` | `vsdev texture CreateImages/reliquiarum-ruins.textures.json5` |
 | armored giants, artificers on staff and kneeling, deathless warriors, the last clash, ruin furniture and curios | `vsdev shape CreateImages/reliquiarum-grimdark.shapes.mjs` | `vsdev texture CreateImages/reliquiarum-grimdark.textures.json5` |
@@ -115,6 +116,20 @@ looked worse in render (ridges, radial seams, many more elements), so it was dro
 Everything is made with `vsdev` now. The first relics were made with Python scripts (`reliquiarum_shapes.py`,
 `reliquiarum_textures.py`); `reliquiarum-relics.*` is their port, checked against them before they were deleted: the same
 shape JSON element for element (within 0.0001 where a piece is set on the ground) and every PNG identical pixel for pixel.
+
+Notes on the armored giants (`reliquiarum-giant.*`):
+
+- All of them (fallen, prone, last clash, and the cut ones) are one builder, `giantBuilder`, given a pose. The fallen giant is the
+  same body at 1.7 times the size (`scaled`).
+- The plate and trim textures are sheets, not tiles: a finished panel (light line on every edge, shadow inside the lower one, chips
+  at the corners, rust running down) for each pair of sizes in `SIZES`. `panelBox` gives each face the panel nearest its real size,
+  so use it, not `box`, for anything with the `plate` or `trim` key. A repeating noise tile has no edges: the first version used one
+  and read as camouflage. Changing `SIZES` or `PX_PER_UNIT` means making the textures and the shapes again.
+- Curves (helmet dome, exhausts) are `ball` and `drum`: crossed bars whose shared faces use plain plate (`flat`), so no panel
+  edges show across a curve.
+- The helmet's proportions were checked against pictures of the armor it is a homage to: a round dome for the upper half, its edge
+  a V-shaped brow, narrow slanted lenses set in the faceplate, a narrow slotted muzzle, pale hose fittings on the cheeks. The
+  chest emblem (a cut stone between stepped wings) is the mod's own, and there are no chapter markings: keep it so.
 
 Notes on the first relics (`reliquiarum-relics.*`):
 
@@ -208,6 +223,7 @@ already in the file stays (`keepScale`: several were tuned by eye); to have one 
 vsdev texture CreateImages/reliquiarum-relics.textures.mjs   # also writes a preview sheet of the textures
 vsdev texture CreateImages/reliquiarum-ruins.textures.json5
 vsdev texture CreateImages/reliquiarum-grimdark.textures.json5
+vsdev texture CreateImages/reliquiarum-giant.textures.mjs
 vsdev shape CreateImages/reliquiarum-relics.shapes.mjs        # prints each model's bounds; updates the icons in relic.json
 vsdev shape CreateImages/reliquiarum-ruins.shapes.mjs
 vsdev shape CreateImages/reliquiarum-grimdark.shapes.mjs      # needs the game install (./vintagestory) for the angels
