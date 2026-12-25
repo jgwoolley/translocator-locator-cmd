@@ -1,7 +1,7 @@
 using Nf3t.VintageStory.Common;
 using Xunit;
 
-namespace Nf3t.VintageStory.TranslocatorSharing.Tests;
+namespace Nf3t.VintageStory.MapSharing.Tests;
 
 /// <summary>The server's rules for passing on translocator lists (<see cref="ShareBroker"/>).</summary>
 public class ShareBrokerTests

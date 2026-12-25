@@ -7,7 +7,7 @@ namespace Nf3t.VintageStory.TranslocatorShortestPath;
 /// <summary>
 /// The client half of sharing translocators: the <c>.tlshare</c> commands, the request shown in chat with links to accept or
 /// decline it, and sending and receiving the lists. This player's list is only sent after they asked for the exchange or
-/// accepted it, see <see cref="ShareConsent"/>. Clients can't reach each other directly, so the server needs the Translocator
+/// accepted it, see <see cref="ShareConsent"/>. Clients can't reach each other directly, so the server needs the Map
 /// Sharing mod; without it only <c>.tlshare ask</c> does not work.
 /// </summary>
 public class ShareClient
@@ -64,18 +64,18 @@ public class ShareClient
         var invites = consent.Invites(Now);
         return TextCommandResult.Success(invites.Count == 0
             ? "Nobody is asking to share translocators. Use .tlshare ask [player] to ask someone."
-            : string.Join("\n", invites.Select(i => $"{Clean(i.Name)} wants to share translocators: {AnswerLinks(i.Uid)}")));
+            : string.Join("\n", invites.Select(i => $"{ShareText.Clean(i.Name)} wants to share translocators: {AnswerLinks(i.Uid)}")));
     }
 
     private TextCommandResult Ask(string name)
     {
         if (!channel.Connected)
             return TextCommandResult.Error(
-                "This server does not have the Translocator Sharing mod, so translocators can't be shared here.");
+                "This server does not have the Map Sharing mod, so translocators can't be shared here.");
 
         var player = capi.World.AllOnlinePlayers
             .FirstOrDefault(p => string.Equals(p.PlayerName, name, StringComparison.OrdinalIgnoreCase));
-        if (player == null) return TextCommandResult.Error($"There is no player called {Clean(name)} online.");
+        if (player == null) return TextCommandResult.Error($"There is no player called {ShareText.Clean(name)} online.");
         if (player.PlayerUID == capi.World.Player.PlayerUID)
             return TextCommandResult.Error("You already know your own translocators.");
 
@@ -85,7 +85,7 @@ public class ShareClient
         consent.Asked(player.PlayerUID, Now);
         channel.SendPacket(new ShareRequestPacket { PlayerUid = player.PlayerUID });
         return TextCommandResult.Success(
-            $"Asked {Clean(player.PlayerName)} to share translocators (they need Translocator Navigator too). If they accept within " +
+            $"Asked {ShareText.Clean(player.PlayerName)} to share translocators. If they accept within " +
             $"{ShareLimits.RequestLifetimeMs / 60_000} minutes, you both get each other's full list for this world.");
     }
 
@@ -99,7 +99,7 @@ public class ShareClient
             0 => TextCommandResult.Error("There is no such request to share translocators (any more)."),
             1 => Answer(invites[0].Uid, accept),
             _ => TextCommandResult.Error("Several players are asking, say which one: " +
-                                         string.Join(", ", invites.Select(i => Clean(i.Name))) + ".")
+                                         string.Join(", ", invites.Select(i => ShareText.Clean(i.Name))) + ".")
         };
     }
 
@@ -130,13 +130,13 @@ public class ShareClient
     private void OnInvited(ShareRequestPacket packet)
     {
         consent.Invited(packet.PlayerUid, packet.PlayerName, Now);
-        Show($"<strong>{Clean(packet.PlayerName)}</strong> wants to share translocators. If you accept, they get your full list for " +
+        Show($"<strong>{ShareText.Clean(packet.PlayerName)}</strong> wants to share translocators. If you accept, they get your full list for " +
              $"this world ({getContext()?.KnownTranslocators.Count ?? 0} translocators) and you get theirs. {AnswerLinks(packet.PlayerUid)}");
     }
 
     private void OnStatus(ShareStatusPacket packet)
     {
-        var name = packet.PlayerName == "" ? "That player" : Clean(packet.PlayerName);
+        var name = packet.PlayerName == "" ? "That player" : ShareText.Clean(packet.PlayerName);
         switch (packet.Status)
         {
             case ShareStatus.Agreed:
@@ -153,6 +153,10 @@ public class ShareClient
             case ShareStatus.Offline:
                 consent.Withdraw(packet.PlayerUid);
                 Show($"{name} is not online, no translocators were shared.");
+                break;
+            case ShareStatus.NoNavigator:
+                consent.Withdraw(packet.PlayerUid);
+                Show($"{name} does not have Translocator Navigator, so you can't share translocators with them.");
                 break;
             case ShareStatus.Expired:
                 consent.Withdraw(packet.PlayerUid);
@@ -191,18 +195,12 @@ public class ShareClient
         if (!packet.Last) return;
 
         progress.Remove(packet.PlayerUid);
-        Show($"Received {total.Received} translocator(s) from {Clean(packet.PlayerName)}: {total.Added} new to you" +
+        Show($"Received {total.Received} translocator(s) from {ShareText.Clean(packet.PlayerName)}: {total.Added} new to you" +
              (total.Linked > 0 ? $", and the destination of {total.Linked} you knew already" : "") + ".");
     }
 
     private void Show(string message)
     {
         capi.ShowChatMessage($"Translocator Navigator: {message}");
-    }
-
-    /// <summary>Removes characters that could be read as chat markup.</summary>
-    private static string Clean(string text)
-    {
-        return new string(text.Where(c => !char.IsControl(c) && c is not ('<' or '>' or '&' or '"')).ToArray());
     }
 }

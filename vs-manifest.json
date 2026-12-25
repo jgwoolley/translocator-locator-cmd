@@ -305,7 +305,7 @@
     {
       "name": "centermap-main",
       "output": "CenterMapMod/Screenshots/Main.png",
-      "title": "Center Map",
+      "title": "Map Sharing",
       "subtitle": "by GildedChronicles",
       "scene": [
         {

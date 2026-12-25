@@ -1,6 +1,6 @@
 using Nf3t.VintageStory.Common;
 
-namespace Nf3t.VintageStory.TranslocatorSharing;
+namespace Nf3t.VintageStory.MapSharing;
 
 public enum ShareRequestResult
 {

@@ -2,7 +2,7 @@ using Nf3t.VintageStory.TranslocatorShortestPath;
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
 
-namespace Nf3t.VintageStory.TranslocatorSharing;
+namespace Nf3t.VintageStory.MapSharing;
 
 /// <summary>
 /// The server half of sharing translocators: passes requests, answers and lists between two players, by the rules of
@@ -12,25 +12,18 @@ public class ShareServer
 {
     private readonly ICoreServerAPI sapi;
     private readonly IServerNetworkChannel channel;
+    private readonly SharingPlayers players;
     private readonly ShareBroker broker = new();
 
-    public ShareServer(ICoreServerAPI sapi, IServerNetworkChannel channel)
+    public ShareServer(ICoreServerAPI sapi, IServerNetworkChannel channel, SharingPlayers players)
     {
         this.sapi = sapi;
         this.channel = channel;
-        Handle<ShareRequestPacket>(OnRequest);
-        Handle<ShareAnswerPacket>(OnAnswer);
-        Handle<ShareListPacket>(OnList);
+        this.players = players;
+        channel.OnPacket<ShareRequestPacket>(OnRequest);
+        channel.OnPacket<ShareAnswerPacket>(OnAnswer);
+        channel.OnPacket<ShareListPacket>(OnList);
         sapi.Event.PlayerDisconnect += player => broker.Forget(player.PlayerUID);
-    }
-
-    /// <summary>The game hands over null for a packet without data; the mod's client never sends one.</summary>
-    private void Handle<T>(Action<IServerPlayer, T> handler) where T : class
-    {
-        channel.SetMessageHandler<T>((player, packet) =>
-        {
-            if (packet != null) handler(player, packet);
-        });
     }
 
     private static long Now => Environment.TickCount64;
@@ -38,9 +31,15 @@ public class ShareServer
     private void OnRequest(IServerPlayer from, ShareRequestPacket packet)
     {
         if (packet.PlayerUid == from.PlayerUID) return;
-        if (Online(packet.PlayerUid) is not { } to)
+        if (players.Online(packet.PlayerUid) is not { } to)
         {
             SendStatus(from, ShareStatus.Offline, packet.PlayerUid, "");
+            return;
+        }
+
+        if (!players.HasNavigator(to))
+        {
+            SendStatus(from, ShareStatus.NoNavigator, to.PlayerUID, to.PlayerName);
             return;
         }
 
@@ -60,7 +59,7 @@ public class ShareServer
 
     private void OnAnswer(IServerPlayer from, ShareAnswerPacket packet)
     {
-        var requester = Online(packet.RequesterUid);
+        var requester = players.Online(packet.RequesterUid);
         if (!broker.Answer(from.PlayerUID, packet.RequesterUid, packet.Accept, Now) || requester == null)
         {
             if (packet.Accept)
@@ -77,12 +76,12 @@ public class ShareServer
     {
         if (!broker.AllowPacket(from.PlayerUID, packet.PlayerUid, packet.Entries?.Count ?? 0, packet.Last, Now))
         {
-            sapi.Logger.Debug("[Translocator Sharing] Dropped a translocator list from {0}: not agreed, or too long.",
+            sapi.Logger.Debug("[Map Sharing] Dropped a translocator list from {0}: not agreed, or too long.",
                 from.PlayerName);
             return;
         }
 
-        if (Online(packet.PlayerUid) is not { } to) return;
+        if (players.Online(packet.PlayerUid) is not { } to) return;
         channel.SendPacket(new ShareListPacket
         {
             PlayerUid = from.PlayerUID,
@@ -101,13 +100,5 @@ public class ShareServer
     private void SendStatus(IServerPlayer to, ShareStatus status, string playerUid, string playerName)
     {
         channel.SendPacket(new ShareStatusPacket { Status = status, PlayerUid = playerUid, PlayerName = playerName }, to);
-    }
-
-    private IServerPlayer? Online(string uid)
-    {
-        return sapi.World.AllOnlinePlayers.FirstOrDefault(p => p.PlayerUID == uid) is IServerPlayer
-            { ConnectionState: EnumClientState.Playing } player
-            ? player
-            : null;
     }
 }

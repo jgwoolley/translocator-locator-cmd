@@ -19,6 +19,10 @@ Contents:
 
 ## 1. Sharing map coordinates in chat
 
+**Done, differently.** `CenterMapMod` is now the server-only mod Map Sharing, and the map click, the player picker and the commands are in
+`TranslocatorNavigatorMod` (`LocationShareClient.cs`). A single `Universal` mod (option B) would get disabled on version mismatches, see
+`NEW_MODS.md`. The server does escape markup in player chat. The notes below are from before that.
+
 Goal: click the map, press "Share", and everyone sees a clickable link in chat.
 
 ### What the game already gives us

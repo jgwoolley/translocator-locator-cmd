@@ -25,7 +25,8 @@ namespace Nf3t.VintageStory.TranslocatorShortestPath;
 /// <para>
 /// Right-clicking the map opens a small menu (<see cref="GuiDialogMapMenu"/>) instead of the game's add-waypoint dialog straight
 /// away: "Navigate here" plans a route from the player to that spot (or to the translocator under the mouse) and starts the
-/// guidance, and "Add waypoint here" opens the game's dialog as before. Right-clicking an existing waypoint still edits it, and
+/// guidance, "Add waypoint here" opens the game's dialog as before, and "Show to a player..." (on servers with the Map Sharing
+/// mod) asks another player to look at it (<see cref="LocationShareClient"/>). Right-clicking an existing waypoint still edits it, and
 /// with the layer switched off right-click opens the game's dialog straight away again.
 /// </para>
 /// </summary>
@@ -308,6 +309,8 @@ public class TranslocatorMapLayer : MapLayer
             ("Navigate here", () => mod.NavigateFromMap(goal, translocator != null ? "Translocator" : null)),
             ("Add waypoint here", () => OpenAddWaypoint(mapElem, translocator != null ? new Vec3d(goal.X, goal.Y + 1, goal.Z) : worldPos.AddCopy(0, 1, 0))),
         };
+        if (mod.LocationSharing is { Available: true } sharing)
+            entries.Add(("Show to a player...", () => sharing.OpenDialog(goal, translocator != null ? "Translocator" : "")));
         if (navigator.Guidance != null) entries.Add(("Stop guidance", navigator.StopGuidance));
 
         menu?.TryClose();

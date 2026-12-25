@@ -9,7 +9,6 @@ Various mods I have created for VintageStory
 * [Schematic Preview](https://github.com/jgwoolley/vintage-story-schematic-preview/)
 * [Translocator Locator](./TranslocatorLocatorCmdMod): Finds translocators and other blocks; requires Translocator Navigator
 * [Translocator Navigator](./TranslocatorNavigatorMod): Routes through known translocators; also holds the translocator store the Locator uses
-* [Translocator Sharing](./TranslocatorSharingMod): Server-only; not published; lets players with Translocator Navigator exchange their known translocators
 * [Water Sponge](./WaterSpongeMod)
 * [BlueprintCopyMod](./BlueprintCopyMod)
 * [TranslocatorRepairMod](./TranslocatorRepairMod)
@@ -18,7 +17,7 @@ Various mods I have created for VintageStory
 * [BlockColorMod](./BlockColorMod): Writes an average color for every block to a JSON file
 * [StatueMod](./StatueMod): Stone statues of a player in an emote pose
 * [SchematicLocatorMod](./SchematicLocatorMod): Not published
-* [CenterMapMod](./CenterMapMod): Not published
+* [Map Sharing](./CenterMapMod) (mod ID `nf3tcentermap`, formerly Center Map): Server-only; not published; lets players with Translocator Navigator show each other places on the map and exchange their known translocators
 * [ScreenshotsMod](./ScreenshotsMod): Not published; remembers where, in which world and on which server each screenshot was taken
 * [ReliquiarumMod](./ReliquiarumMod): Not published; relics from other worlds, hidden across the map (test build: creative inventory only so far)
 * [EntropyRiftMod](./EntropyRiftMod): Not published; the Storm Siphon turns a temporal gear into an entropy gear during a temporal storm

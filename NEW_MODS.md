@@ -72,8 +72,8 @@ What a client does with its own copy of a mod when it joins a server:
 
 ### A client mod with an optional server part
 
-[TranslocatorNavigatorMod](TranslocatorNavigatorMod) (`Client`) and [TranslocatorSharingMod](TranslocatorSharingMod) (`Server`)
-do it this way:
+[TranslocatorNavigatorMod](TranslocatorNavigatorMod) (`Client`) and Map Sharing, [CenterMapMod](CenterMapMod) (`Server`), do it
+this way:
 
 - Both register the same network channel. The packets and the channel are one source file (`SharePackets.cs`), compiled into both
   mods with `<Compile Include="..\..." LinkBase="Shared"/>`, so neither needs the other installed.
@@ -82,8 +82,8 @@ do it this way:
 - The client checks `channel.Connected` before sending; it is false on servers without the server part, and sending then throws.
 - Someone who hosts from their own game needs both mods.
 
-[CenterMapMod](CenterMapMod) is still `Universal` with nothing required, so it has the version problem: 1.0.2 is disabled on a
-server with any other version.
+One mod can't hold both parts without being `Universal`: the game doesn't start the code of a `Server` mod on the client or the other
+way round. Map Sharing was `Universal` until 1.0.2, when it was called Center Map; its client part moved to the Navigator for this reason.
 
 ### Where this comes from
 

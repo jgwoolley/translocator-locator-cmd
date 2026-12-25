@@ -1,6 +1,15 @@
-<p>Adds commands to center the map on a coordinate and mark it with a temporary marker that disappears when the map is closed, plus shareable chat links for locations.</p>
+<p>A small <strong>server-side only</strong> mod that lets players show each other places on the map and exchange the translocators they know, always asking the other player first.</p>
+<p>Players use it through <a href="https://mods.vintagestory.at/show/mod/39775" target="_blank" rel="noopener">Translocator Navigator</a> 2.3.0 or newer. Players without it can join as usual.</p>
 <ul>
-<li><code>.panmap &lt;x&gt; &lt;y&gt; &lt;z&gt; [name]</code> centers the map if it is already open and marks the spot. If the map is closed it gives you a link to open it at that location.</li>
-<li><code>.panmapshare [x y z] [name]</code> shares a location (your own position if you give no coordinates) with everyone on the server as a clickable chat link.</li></ul>
-<p>Coordinates are relative to the world spawn, like the map and the coordinate arguments of commands. The height is the real height.</p>
-<p>Works client-only. If the mod is also on the server, every player who has it gets the shared-location links; players without the mod see nothing. Sharing is limited to once every two seconds per player.</p>
+<li><strong>Places on the map</strong>: right-click the world map, pick <strong>Show to a player...</strong> and who should see it (or everyone). They are asked in chat, and their map opens at the spot when they click <strong>Show on map</strong>.</li>
+<li><strong>Known translocators</strong>: <code>.tlshare ask [player]</code> asks another player to exchange full lists. Nothing is sent until they accept.</li>
+</ul>
+<h3>Installing</h3>
+<p>Put it in the server's mod folder. Players don't install it. If you host from your own game, install both mods.</p>
+<h3>What it does with the data</h3>
+<ul>
+<li>It passes messages on and stores nothing.</li>
+<li>Nobody's map is opened, and no translocator list is sent, unless that player agreed to it.</li>
+<li>A place can be shown to the same player every 5 seconds, or after 2 minutes if they declined. A request to share translocators expires after 2 minutes.</li>
+<li>A player without Translocator Navigator gets a chat message with the game's own map link instead. Clicking it opens the map there and adds a waypoint.</li>
+</ul>

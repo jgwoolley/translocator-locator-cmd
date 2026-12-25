@@ -5,7 +5,8 @@
 Mod URL: [https://mods.vintagestory.at/show/mod/39775](https://mods.vintagestory.at/show/mod/39775)
 
 A client side mod that calculates the shortest path between your current position and a target, factoring in translocator jumps as "shortcuts."
-It never needs anything on the server; only [sharing translocators](#sharing-translocators) does.
+It never needs anything on the server; only sharing with other players
+([places](#showing-a-place-to-other-players), [translocators](#sharing-translocators)) does.
 
 ## Navigator window
 
@@ -39,10 +40,26 @@ translocators (legs already done are dimmed), only the translocators on the rout
 - **Navigate here** plans a route from where you are to that spot (or to the translocator under the mouse) and starts the
   on-screen guidance; chat says how many steps it takes. A spot in land that isn't loaded uses your current height.
 - **Add waypoint here** opens the game's usual add-waypoint dialog (the menu replaces opening it straight away).
+- **Show to a player...** asks another player to look at that spot, see [below](#showing-a-place-to-other-players). Only there on servers
+  with the Map Sharing mod.
 - **Stop guidance**, while you are being guided.
 
 Right-clicking an existing waypoint still edits it. Switch the Translocators layer off and right-click opens the game's
 add-waypoint dialog straight away again.
+
+## Showing a place to other players
+
+Right-click a spot on the world map and pick **Show to a player...**. A window lists who is online: type a name for the place if you
+like, then pick a player, or **Everyone**.
+
+- The other player is asked in chat, with where it is and how far from them. **Show on map** (or `.panmapshow`) opens their map
+  at the spot, with a marker that is gone when they close the map. **Decline** turns it down. You are told which.
+- Their map never opens by itself. **Everyone** gets the same message without the Decline link, and you get no answers.
+- The same player can be asked every 5 seconds, or after 2 minutes if they declined.
+- A player without this mod gets a chat message with the game's own map link, which also adds a waypoint.
+
+`.panmapshare [x y z] [name]` opens the same window for coordinates, or for where you stand. `.panmap <x> <y> <z> [name]` centers your own
+open map on coordinates and marks them; with the map closed it gives you a link that opens it there. It works on any server.
 
 ## Sharing translocators
 
@@ -56,7 +73,7 @@ message in chat with **Accept** and **Decline** links (or type `.tlshare accept`
   requests.
 
 Players' games can't reach each other directly, so sharing needs the small server-only mod
-[Translocator Sharing](../TranslocatorSharingMod) on the **server**. It passes the messages on and stores nothing. Both players
+[Map Sharing](../CenterMapMod) on the **server**, like showing places does. It passes the messages on and stores nothing. Both players
 need Translocator Navigator 2.3.0 or newer. Everything else in this mod works on any server.
 
 ## Locations window
@@ -99,6 +116,9 @@ absolute `x`, `y`, `z` and an optional `label`) plans a route and starts guidanc
 | `.pathtl`      | Shortest path to coordinates using known translocators, printed in chat.            |
 | `.pathtlhist`  | Shortest path to the previously given target, printed in chat.                      |
 | `.counttl`     | Counts the translocators seen by this mod in this world and across all worlds.      |
+| `.panmap <x> <y> <z> [name]` | Centers your open map on coordinates and marks them.                  |
+| `.panmapshare [x y z] [name]` | Shows a place (yours without coordinates) to a player you pick, or to everyone. |
+| `.panmapshow`  | Shows the last place another player shared with you on the map.                      |
 | `.tlshare`     | Lists the requests to share translocators that wait for your answer.                |
 | `.tlshare ask <player>` | Asks a player to exchange full translocator lists.                         |
 | `.tlshare accept [player]`, `.tlshare decline [player]` | Answers a request; the name is only needed if several players asked. |

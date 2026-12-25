@@ -55,6 +55,9 @@ public class TranslocatorNavigatorModSystem : ModSystem
         return side == EnumAppSide.Client;
     }
 
+    /// <summary>Shows places on the map to other players. Null until the client side has started.</summary>
+    public LocationShareClient? LocationSharing { get; private set; }
+
     // Before the mods that depend on this one, so Context is set when their StartClientSide runs.
     public override double ExecuteOrder()
     {
@@ -74,10 +77,11 @@ public class TranslocatorNavigatorModSystem : ModSystem
         CreateCountTranslocatorCommand(api, context);
         CreateNavigatorGui(api, context);
 
-        // Not connected on a server without the Translocator Sharing mod; .tlshare says so then.
+        // Not connected on a server without the Map Sharing mod: sharing is not offered then, everything else works.
         var shareChannel = api.Network.RegisterChannel(ShareChannel.Name);
         ShareChannel.RegisterMessages(shareChannel);
         shareClient = new ShareClient(api, shareChannel, () => Context);
+        LocationSharing = new LocationShareClient(api, shareChannel, () => Context);
 
         ResumeGuidanceWhenReady(api, context);
 

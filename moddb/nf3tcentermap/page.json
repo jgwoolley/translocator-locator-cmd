@@ -3,15 +3,17 @@
   "moddbId": null,
   "moddbPageId": 63336,
   "urlalias": null,
-  "name": "GildedChronicles - Center Map",
-  "side": "both",
+  "name": "GildedChronicles - Map Sharing (Server)",
+  "side": "server",
   "type": "mod",
   "homepageurl": "",
   "sourcecodeurl": "https://github.com/jgwoolley/translocator-locator-cmd",
   "trailervideourl": "",
   "issuetrackerurl": "",
   "wikiurl": "",
-  "tags": [],
+  "tags": [
+    "Utility"
+  ],
   "logo": null,
   "screenshots": []
 }

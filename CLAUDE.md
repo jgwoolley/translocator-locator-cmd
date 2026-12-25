@@ -8,7 +8,8 @@ Vintage Story mods (C#, .NET 10, solution `Nf3tMods.sln`). Each `*Mod/` folder i
 A client silently disables its copy of an optional `Universal` mod (and every mod that depends on it) on servers that have another
 version of it; old `Client` versions with the same mod ID are hit too. So mods that must work without anything on the server, such as
 Translocator Navigator and Translocator Locator (Command), stay `"side": "Client"`. An optional server part goes in its own
-`"side": "Server"` mod, as TranslocatorSharingMod does for the Navigator. Details, the full table and the pattern: `NEW_MODS.md`,
+`"side": "Server"` mod, as Map Sharing (`CenterMapMod`, mod ID `nf3tcentermap`, once a client mod called Center Map) does for the Navigator; put server
+behavior the Navigator needs there. Details, the full table and the pattern: `NEW_MODS.md`,
 "Choosing `side` in modinfo.json". Read it before changing `side`, `requiredOnClient` or `requiredOnServer`.
 
 `TranslocatorNavigatorMod/SharePackets.cs` is compiled into both mods: only add messages and `ProtoMember` numbers at the end, never

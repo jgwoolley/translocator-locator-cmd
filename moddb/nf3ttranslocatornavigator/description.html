@@ -13,13 +13,20 @@
 <li><strong>Right-click the map</strong> and pick <strong>Navigate here</strong> to plan a route to that spot (or to the translocator under the mouse) and start the on-screen guidance.</li>
 <li>The same menu has <strong>Add waypoint here</strong>, which opens the game's usual dialog, and <strong>Stop guidance</strong> while you are being guided. With the layer switched off, right-click opens the game's add-waypoint dialog straight away as usual.</li>
 </ul>
+<h3>Showing a place to other players</h3>
+<p>Right-click a spot on the world map, pick <strong>Show to a player...</strong> and who should see it, or everyone. This needs the small server-only mod <strong>Map Sharing</strong> on the server.</p>
+<ul>
+<li>The other player is asked in chat. <strong>Show on map</strong> opens their map at the spot, with a marker that is gone when they close the map; <strong>Decline</strong> turns it down. You are told which.</li>
+<li>Their map never opens by itself, and the same player can only be asked every 5 seconds, or after 2 minutes if they declined.</li>
+<li>A player without this mod gets a chat message with the game's own map link, which also adds a waypoint.</li>
+</ul>
 <h3>Sharing translocators</h3>
 <p>Two players can exchange the translocators they know, if both agree. <code>.tlshare ask [player]</code> asks another player, who gets a message in chat with <strong>Accept</strong> and <strong>Decline</strong> links.</p>
 <ul>
 <li>Nothing is sent until the other player accepts. Then <strong>both</strong> players get the other's <strong>full list</strong> for this world, so asking also means agreeing to send yours.</li>
 <li>What you already know is kept: only translocators that are new to you are added, and destinations you didn't know yet.</li>
 <li>A request expires after 2 minutes, and the same player can't be asked again before that.</li>
-<li>Players' games can't reach each other directly, so sharing needs the small server-only mod <strong>Translocator Sharing</strong> on the server. It passes the messages on and stores nothing. Both players need Translocator Navigator 2.3.0 or newer. Everything else in this mod works on any server.</li>
+<li>Players' games can't reach each other directly, so sharing needs the small server-only mod <strong>Map Sharing</strong> on the server. It passes the messages on and stores nothing. Both players need Translocator Navigator 2.3.0 or newer. Everything else in this mod works on any server.</li>
 </ul>
 <h3>Locations window</h3>
 <p><a href="https://mods.vintagestory.at/show/mod/39117" target="_blank" rel="noopener">Translocator Locator</a>'s <code>nav</code> commands (<code>.navtl</code>, <code>.navore</code>, ...) and Schematic Locator's <code>.navstructure</code> list what they found in a second window, with the coordinates, distance and direction. <strong>Route</strong> plans a route there and starts the on-screen guidance; <strong>Copy</strong> puts the coordinates on the clipboard. Translocators the Locator finds are added to the known translocators straight away.</p>
@@ -48,6 +55,18 @@
 <tr>
 <td style="width: 50%;">.counttl</td>
 <td style="width: 50%;">Counts the translocators seen by this mod within this world, as well as any others. Translocators are stored on the client system to prevent duplication.</td>
+</tr>
+<tr>
+<td style="width: 50%;">.panmap</td>
+<td style="width: 50%;">Centers your open map on coordinates and marks them, with an optional name. With the map closed it gives you a link that opens it there.</td>
+</tr>
+<tr>
+<td style="width: 50%;">.panmapshare</td>
+<td style="width: 50%;">Shows a place (where you stand without coordinates) to a player you pick, or to everyone.</td>
+</tr>
+<tr>
+<td style="width: 50%;">.panmapshow</td>
+<td style="width: 50%;">Shows the last place another player shared with you on the map.</td>
 </tr>
 <tr>
 <td style="width: 50%;">.tlshare</td>

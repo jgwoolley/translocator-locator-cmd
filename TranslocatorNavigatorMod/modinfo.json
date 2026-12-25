@@ -5,7 +5,7 @@
   "authors": [
     "gildedchronicles"
   ],
-  "description": "A client side mod that calculates the shortest path between your current position and a target, factoring in translocator jumps as \"shortcuts.\" Players can share the translocators they know if the server has Translocator Sharing.",
+  "description": "A client side mod that calculates the shortest path between your current position and a target, factoring in translocator jumps as \"shortcuts.\" On servers with the Map Sharing mod, players can show each other places on the map and share the translocators they know.",
   "version": "2.3.0",
   "side": "Client",
   "requiredOnServer": false,

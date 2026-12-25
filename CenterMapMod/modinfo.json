@@ -1,17 +1,16 @@
 {
   "type": "code",
   "modid": "nf3tcentermap",
-  "name": "GildedChronicles - Center Map",
+  "name": "GildedChronicles - Map Sharing (Server)",
   "authors": [
     "gildedchronicles"
   ],
-  "description": "Centers the map on coordinates with a temporary marker. With the mod on the server too, players can share locations as clickable chat links.",
-  "version": "1.0.2",
-  "side": "Universal",
+  "description": "Server-side only. Lets players show each other places on the map and exchange the translocators they know, always asking the other player first. Players use it through Translocator Navigator; players without that mod can join as usual and still get map links.",
+  "version": "2.0.0",
+  "side": "Server",
   "requiredOnClient": false,
-  "requiredOnServer": false,
+  "requiredOnServer": true,
   "dependencies": {
-    "game": "1.22.7",
-    "survival": "1.22.7"
+    "game": "1.22.7"
   }
 }

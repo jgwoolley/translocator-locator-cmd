@@ -1,18 +1,42 @@
-# Nf3t - Center Map
+# GildedChronicles - Map Sharing (Server)
 
-[![A sereph in front of a Translocator](Screenshots/Main.png)](https://mods.vintagestory.at/nf3tcentermap)
+[![A player holding a map](Screenshots/Main.png)](https://mods.vintagestory.at/nf3tcentermap)
 
 Mod URL: [https://mods.vintagestory.at/nf3tcentermap](https://mods.vintagestory.at/nf3tcentermap)
 
-Adds a command to center the map at a specific coordinate, and mark it with a temporary marker that disappears when the map is closed.
+A small **server-side only** mod that passes on what players share with each other:
 
-## Commands
+- **Places on the map**: a player right-clicks the world map, picks **Show to a player...** and who should see it. That player is asked in
+  chat, and their map opens at the spot when they click **Show on map**.
+- **Known translocators**: two players exchange their full lists, once both agreed.
 
-* `.panmap <x> <y> <z> [name]`, for example `.panmap 100 80 -300 Old mine`. Centres the map **if it is already open** and marks the spot (the marker is called "Panmap" without a name). It never opens the map by itself. If the map is closed it says so and gives you a link to open it at that location; if it is open it centres the map and says so. Either way it adds a link to share the location with other players (see below). Coordinates are shown relative to the world spawn, like the map and the coordinate arguments of commands; the height is the real height.
-* `.panmapshare [x y z] [name]`: shares a location with everyone on the server. Without coordinates it shares your own position.
+Players use it through [Translocator Navigator](../TranslocatorNavigatorMod) 2.3.0 or newer, which is where the menu, the windows and the
+commands are ([Showing a place to other players](../TranslocatorNavigatorMod/README.md#showing-a-place-to-other-players),
+[Sharing translocators](../TranslocatorNavigatorMod/README.md#sharing-translocators)). Translocator Navigator itself works on any
+server; without this mod only the sharing is missing.
 
-## Client only, or with a server
+## Installing
 
-The mod works fine client-only (it is not required on the server, or on other players' clients). If the mod is also on the server, shared locations are sent as network packets and every player who has the mod gets a clickable link in chat ("Name shared a location: [x, y, z]"). Players without the mod see nothing. The server fills in the sender's name itself, strips markup from names, and limits sharing to once every two seconds per player. Without the mod on the server, `.panmapshare` says that the server doesn't support it.
+Put it in the **server's** mod folder. Players don't install it, and players without Translocator Navigator can join as usual. If you
+host from your own game, install both mods.
 
-If the server has the mod, you need the **same version**: with another version, the game disables your copy on that server without telling you (see [Choosing `side`](../NEW_MODS.md#choosing-side-in-modinfojson)).
+## What it does with the data
+
+- It passes messages on and stores nothing.
+- Nobody's map is opened, and no translocator list is sent, unless that player agreed to it.
+- Who sent something is taken from the connection, so players can't pretend to be somebody else. Names of places are stripped of
+  chat markup and cut to 48 characters.
+- Places: one every 5 seconds to the same player (and to everyone). After a player declines, 2 minutes; until then they are also left out
+  when that player shows a place to everyone.
+- Translocators: a request expires after 2 minutes, and the same player can't be asked again before that.
+- A player without Translocator Navigator gets a chat message with the game's own map link instead of a request. Clicking it opens
+  the map there and, as always with those links, adds a waypoint.
+
+## Name and mod ID
+
+The mod ID is `nf3tcentermap` because this used to be Center Map, a client mod with the commands `.panmap` and `.panmapshare`. Those
+commands are part of Translocator Navigator now. Remove Center Map 1.x from your own game when you use Translocator Navigator 2.3.0
+or newer.
+
+It is `"side": "Server"` on purpose, so that its version never has to match anything on the client: see
+[Choosing `side`](../NEW_MODS.md#choosing-side-in-modinfojson).

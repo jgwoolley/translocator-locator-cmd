@@ -32,7 +32,6 @@ public class BuildContext : FrostingContext
     {
         "TranslocatorLocatorCmdMod",
         "TranslocatorNavigatorMod",
-        "TranslocatorSharingMod",
         "WaterSpongeMod",
         "BlueprintCopyMod",
         "TranslocatorRepairMod",

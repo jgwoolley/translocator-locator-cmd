@@ -5,12 +5,12 @@ using Vintagestory.API.Client;
 namespace Nf3t.VintageStory.TranslocatorShortestPath;
 
 /// <summary>
-/// The network channel for sharing translocators, between Translocator Navigator (clients) and Translocator Sharing (server).
+/// The network channel for what players share with each other, between Translocator Navigator (clients) and Map Sharing (the server mod in CenterMapMod).
 /// This file is compiled into both mods.
 /// </summary>
 public static class ShareChannel
 {
-    public const string Name = "nf3ttranslocatorsharing";
+    public const string Name = "nf3tmapsharing";
 
     /// <summary>The game numbers messages in the order they are registered, so both mods use this. Only ever add new ones at the
     /// end: the two mods can be of different ages.</summary>
@@ -20,7 +20,72 @@ public static class ShareChannel
         channel.RegisterMessageType(typeof(ShareAnswerPacket));
         channel.RegisterMessageType(typeof(ShareStatusPacket));
         channel.RegisterMessageType(typeof(ShareListPacket));
+        channel.RegisterMessageType(typeof(ShareHelloPacket));
+        channel.RegisterMessageType(typeof(LocationPacket));
+        channel.RegisterMessageType(typeof(LocationAnswerPacket));
     }
+}
+
+/// <summary>Client to server, on joining: this player has Translocator Navigator.</summary>
+[ProtoContract]
+public class ShareHelloPacket
+{
+    /// <summary>Not used yet. Never 0: a packet with nothing but defaults has no data, and is ignored.</summary>
+    [ProtoMember(1)] public int Protocol { get; set; }
+}
+
+/// <summary>Client to server: show this place to a player, or to everyone. Server to client: that player wants to show you this
+/// place.</summary>
+[ProtoContract]
+public class LocationPacket
+{
+    /// <summary>The other player: who should see it (to the server; ignored for everyone), or who shows it (to the client).</summary>
+    [ProtoMember(1)] public string PlayerUid { get; set; } = "";
+
+    /// <summary>Their name; only set by the server.</summary>
+    [ProtoMember(2)] public string PlayerName { get; set; } = "";
+
+    /// <summary>Absolute coordinates.</summary>
+    [ProtoMember(3)] public int X { get; set; }
+    [ProtoMember(4)] public int Y { get; set; }
+    [ProtoMember(5)] public int Z { get; set; }
+
+    /// <summary>What the place is called, or empty.</summary>
+    [ProtoMember(6)] public string Name { get; set; } = "";
+
+    [ProtoMember(7)] public bool Everyone { get; set; }
+}
+
+public enum LocationAnswer
+{
+    /// <summary>The other player opened it on their map.</summary>
+    Shown = 0,
+
+    /// <summary>The other player does not want to see it.</summary>
+    Declined = 1,
+
+    /// <summary>The place was not sent: the last one was a moment ago, or that player declined it.</summary>
+    TooSoon = 2,
+
+    /// <summary>The place was not sent: the other player is not online.</summary>
+    Offline = 3,
+
+    /// <summary>The other player does not have Translocator Navigator and got a map link in chat; there will be no answer.</summary>
+    SentAsLink = 4
+}
+
+/// <summary>Client to server: the answer to a place another player showed (only <see cref="LocationAnswer.Shown"/> or
+/// <see cref="LocationAnswer.Declined"/>). Server to client: what became of the place you showed.</summary>
+[ProtoContract]
+public class LocationAnswerPacket
+{
+    [ProtoMember(1)] public LocationAnswer Answer { get; set; }
+
+    /// <summary>The other player.</summary>
+    [ProtoMember(2)] public string PlayerUid { get; set; } = "";
+
+    /// <summary>Their name; only set by the server.</summary>
+    [ProtoMember(3)] public string PlayerName { get; set; } = "";
 }
 
 /// <summary>Client to server: ask a player to share translocators. Server to client: that player asks you.</summary>
@@ -57,7 +122,10 @@ public enum ShareStatus
     Offline = 3,
 
     /// <summary>The request that was answered has expired.</summary>
-    Expired = 4
+    Expired = 4,
+
+    /// <summary>The other player does not have Translocator Navigator.</summary>
+    NoNavigator = 5
 }
 
 /// <summary>Server to client: what became of a request between you and another player.</summary>
